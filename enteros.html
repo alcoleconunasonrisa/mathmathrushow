@@ -1,0 +1,2864 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+    <title>Suite de Números Enteros (ℤ) — Laboratorio Interactivo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@600;700&family=Outfit:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        :root {
+            --bg-app: #0b1120;
+            --bg-surface: #111827;
+            --bg-card: #1e293b;
+            --bg-card-elevated: #263449;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border-subtle: rgba(148, 163, 184, 0.16);
+            --border-strong: rgba(148, 163, 184, 0.34);
+
+            --brand-sky: #38bdf8;
+            --brand-sky-dark: #0284c7;
+            --brand-violet: #a855f7;
+            --brand-amber: #f59e0b;
+            --brand-emerald: #10b981;
+            --brand-teal: #14b8a6;
+            --brand-rose: #f43f5e;
+
+            --pos-fg: #4ade80;
+            --pos-bg: rgba(34, 197, 94, 0.14);
+            --pos-border: rgba(34, 197, 94, 0.4);
+
+            --neg-fg: #fb7185;
+            --neg-bg: rgba(244, 63, 94, 0.14);
+            --neg-border: rgba(244, 63, 94, 0.4);
+
+            --zero-fg: #38bdf8;
+            --zero-bg: rgba(56, 189, 248, 0.14);
+            --zero-border: rgba(56, 189, 248, 0.4);
+
+            --radius-sm: 12px;
+            --radius-md: 16px;
+            --radius-lg: 22px;
+            --shadow-card: 0 14px 32px rgba(2, 6, 23, 0.48);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            min-height: 100%;
+            background: var(--bg-app);
+            color: var(--text-primary);
+            font-family: 'Outfit', 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background-image:
+                radial-gradient(circle at 14% 8%, rgba(56, 189, 248, 0.1), transparent 42%),
+                radial-gradient(circle at 86% 18%, rgba(168, 85, 247, 0.09), transparent 44%),
+                radial-gradient(circle at 50% 95%, rgba(16, 185, 129, 0.06), transparent 45%);
+        }
+
+        /* Accesibilidad de foco con teclado */
+        :focus-visible {
+            outline: 3px solid var(--brand-amber);
+            outline-offset: 2px;
+        }
+
+        /* Barra superior */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            background: rgba(17, 24, 39, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 10px clamp(12px, 3vw, 28px);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .btn-home-link {
+            width: 44px;
+            height: 44px;
+            flex-shrink: 0;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 1.08rem;
+            cursor: pointer;
+            transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+
+        .btn-home-link:hover {
+            background: var(--brand-sky);
+            border-color: var(--brand-sky);
+            color: #062238;
+            transform: translateY(-1px);
+        }
+
+        .app-brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .app-brand-badge {
+            width: 38px;
+            height: 38px;
+            flex-shrink: 0;
+            border-radius: 11px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(168, 85, 247, 0.22));
+            border: 1px solid var(--border-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--brand-sky);
+            font-weight: 900;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.98rem;
+        }
+
+        .app-title {
+            font-size: clamp(0.95rem, 2.2vw, 1.22rem);
+            font-weight: 900;
+            letter-spacing: -0.01em;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .stat-pill {
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid var(--border-subtle);
+            padding: 7px 12px;
+            min-height: 38px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 800;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-menu-toggle {
+            background: linear-gradient(135deg, var(--brand-sky), var(--brand-sky-dark));
+            color: #062238;
+            border: none;
+            padding: 9px 15px;
+            min-height: 42px;
+            border-radius: 12px;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            box-shadow: 0 4px 14px rgba(2, 132, 199, 0.32);
+            transition: transform 0.16s ease, filter 0.16s ease;
+        }
+
+        .btn-menu-toggle:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-menu-toggle:active {
+            transform: translateY(1px) scale(0.98);
+        }
+
+        /* Contenedor principal y vistas */
+        .main-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .game-view {
+            display: none !important;
+            width: 100%;
+            flex: 1;
+        }
+
+        .game-view.active {
+            display: flex !important;
+            flex-direction: column;
+            align-items: center;
+            animation: viewEnter 0.24s ease-out;
+        }
+
+        @keyframes viewEnter {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes shakeErr {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px); }
+            40%, 80% { transform: translateX(6px); }
+        }
+
+        @keyframes checkPulse {
+            0% { transform: scale(1); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35); }
+            50% { transform: scale(1.04); box-shadow: 0 12px 30px rgba(16, 185, 129, 0.65); }
+            100% { transform: scale(1); box-shadow: 0 8px 22px rgba(16, 185, 129, 0.35); }
+        }
+
+        /* Menú principal */
+        #view-main-menu {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: clamp(22px, 4vw, 42px) clamp(14px, 3vw, 24px) 52px;
+        }
+
+        .menu-hero {
+            text-align: center;
+            max-width: 800px;
+            margin: 0 auto 24px;
+        }
+
+        .menu-hero h1 {
+            font-size: clamp(1.8rem, 4.6vw, 2.8rem);
+            font-weight: 900;
+            line-height: 1.14;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #38bdf8 0%, #a855f7 52%, #fb7185 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .menu-hero p {
+            color: var(--text-secondary);
+            font-size: clamp(0.95rem, 2vw, 1.08rem);
+        }
+
+        .integer-key {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 28px;
+        }
+
+        .key-tag {
+            padding: 8px 15px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+            gap: 18px;
+            width: 100%;
+        }
+
+        .game-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 22px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: var(--shadow-card);
+            text-align: left;
+            color: inherit;
+            font-family: inherit;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--brand-sky);
+            background: var(--bg-card-elevated);
+        }
+
+        .game-card-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.45rem;
+            margin-bottom: 14px;
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .game-card-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .game-card-desc {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            line-height: 1.48;
+            margin-bottom: 18px;
+        }
+
+        .game-card-cta {
+            align-self: flex-start;
+            padding: 10px 16px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.14);
+            color: var(--brand-sky);
+            font-weight: 800;
+            font-size: 0.88rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .game-card:hover .game-card-cta {
+            background: var(--brand-sky);
+            color: #062238;
+        }
+
+        /* Estructura de módulos */
+        .module-shell {
+            width: 100%;
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: clamp(14px, 3vw, 24px) clamp(12px, 3vw, 22px) 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .module-header {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .module-header h2 {
+            font-size: clamp(1.18rem, 2.8vw, 1.5rem);
+            font-weight: 900;
+        }
+
+        .module-header p {
+            color: var(--text-secondary);
+            font-size: 0.92rem;
+            margin-top: 2px;
+        }
+
+        .header-controls-stack {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .mode-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .orient-group {
+            display: inline-flex;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-strong);
+            padding: 4px;
+            border-radius: 14px;
+            gap: 4px;
+        }
+
+        .orient-btn {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            padding: 7px 12px;
+            min-height: 36px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.83rem;
+            font-weight: 800;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.15s ease, color 0.15s ease;
+        }
+
+        .orient-btn:hover {
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.06);
+        }
+
+        .orient-btn.active {
+            background: var(--brand-violet);
+            color: #ffffff;
+            box-shadow: 0 3px 10px rgba(168, 85, 247, 0.35);
+        }
+
+        .mode-btn {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 9px 14px;
+            min-height: 42px;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--border-strong);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .mode-btn.active {
+            background: var(--brand-sky);
+            color: #062238;
+            border-color: var(--brand-sky);
+            font-weight: 900;
+        }
+
+        .surface-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: clamp(16px, 3vw, 24px);
+            box-shadow: var(--shadow-card);
+        }
+
+        .num-pill {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px;
+            padding: 8px 14px;
+        }
+
+        .is-pos { color: var(--pos-fg); background: var(--pos-bg); border: 1px solid var(--pos-border); }
+        .is-neg { color: var(--neg-fg); background: var(--neg-bg); border: 1px solid var(--neg-border); }
+        .is-zero { color: var(--zero-fg); background: var(--zero-bg); border: 1px solid var(--zero-border); }
+
+        .feedback-box {
+            margin-top: 16px;
+            padding: 13px 16px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid var(--border-subtle);
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            min-height: 52px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .feedback-box.success {
+            background: rgba(16, 185, 129, 0.16);
+            border-color: rgba(16, 185, 129, 0.55);
+            color: #6ee7b7;
+        }
+
+        .feedback-box.error {
+            background: rgba(244, 63, 94, 0.16);
+            border-color: rgba(244, 63, 94, 0.55);
+            color: #fda4af;
+            animation: shakeErr 0.34s ease;
+        }
+
+        .feedback-box.warn {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(245, 158, 11, 0.5);
+            color: #fcd34d;
+        }
+
+        .action-bar {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        /* Barra centrada para botones principales */
+        .action-bar-centered {
+            margin-top: 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        /* =========================================================
+           BOTÓN COMPROBAR VISUAL Y TÁCTIL (.btn-check-visual)
+           ========================================================= */
+        .btn-check-visual {
+            position: relative;
+            background: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+            color: #041b1d;
+            border: 2px solid rgba(167, 243, 208, 0.55);
+            padding: 13px 28px;
+            min-height: 50px;
+            border-radius: 15px;
+            font-family: inherit;
+            font-weight: 900;
+            font-size: 1.02rem;
+            letter-spacing: 0.01em;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow:
+                0 8px 22px rgba(16, 185, 129, 0.36),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            transition: transform 0.15s ease, filter 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .btn-check-visual .check-icon-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            background: rgba(4, 27, 29, 0.18);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+        }
+
+        .btn-check-visual:hover {
+            filter: brightness(1.08);
+            transform: translateY(-2px);
+            box-shadow:
+                0 12px 26px rgba(16, 185, 129, 0.48),
+                inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        }
+
+        .btn-check-visual:active {
+            transform: translateY(1px) scale(0.97);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-check-visual.is-success {
+            background: linear-gradient(135deg, #22c55e 0%, #10b981 100%);
+            border-color: #bbf7d0;
+            color: #052e16;
+            animation: checkPulse 0.45s ease;
+        }
+
+        .btn-check-visual.is-retry {
+            background: linear-gradient(135deg, #f59e0b 0%, #f43f5e 100%);
+            border-color: #fecdd3;
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(244, 63, 94, 0.35);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.07);
+            color: var(--text-primary);
+            border: 1px solid var(--border-subtle);
+            padding: 11px 16px;
+            min-height: 46px;
+            border-radius: 13px;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.92rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.13);
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+
+        .btn-ghost:active {
+            transform: translateY(1px);
+        }
+
+        /* Comparar */
+        .compare-stage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: clamp(14px, 3vw, 28px);
+            flex-wrap: wrap;
+            margin: 10px 0 18px;
+        }
+
+        .compare-box {
+            flex: 1 1 180px;
+            max-width: 250px;
+            padding: 22px 16px;
+            border-radius: 18px;
+            background: var(--bg-card-elevated);
+            border: 1px solid var(--border-subtle);
+            text-align: center;
+        }
+
+        .compare-val {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2rem, 6vw, 2.85rem);
+            font-weight: 900;
+        }
+
+        .compare-note {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            min-height: 1.3em;
+        }
+
+        .operator-pad {
+            display: flex;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .op-btn {
+            width: 88px;
+            height: 68px;
+            border-radius: 16px;
+            background: var(--bg-card-elevated);
+            border: 2px solid var(--border-strong);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.95rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+        }
+
+        .op-btn:hover {
+            transform: translateY(-2px);
+            border-color: var(--brand-amber);
+            background: rgba(245, 158, 11, 0.18);
+        }
+
+        .op-btn:active {
+            transform: scale(0.96);
+        }
+
+        /* Ordenar */
+        .order-zone {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            min-height: 76px;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px dashed var(--border-strong);
+            margin-top: 8px;
+        }
+
+        .num-chip {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            padding: 11px 16px;
+            min-height: 48px;
+            border-radius: 14px;
+            cursor: pointer;
+            user-select: none;
+            border: none;
+            transition: transform 0.14s ease, opacity 0.14s ease;
+        }
+
+        .num-chip:hover { transform: translateY(-2px); }
+        .num-chip.is-used { opacity: 0.28; }
+        .num-chip.is-selected { outline: 3px solid var(--brand-amber); transform: scale(1.05); }
+
+        .slot-card {
+            min-width: 84px;
+            height: 62px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid var(--border-subtle);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            padding: 0 10px;
+            transition: border-color 0.14s ease, transform 0.12s ease;
+        }
+
+        .slot-card:hover {
+            border-color: var(--brand-sky);
+        }
+
+        /* Contenedor SVG */
+        .canvas-box {
+            width: 100%;
+            overflow-x: auto;
+            background: #070d19;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            padding: 10px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .canvas-box.is-vertical {
+            overflow-x: hidden;
+            padding: 12px;
+        }
+
+        .plane-canvas-box {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #070d19;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            padding: clamp(8px, 2vw, 14px);
+            overflow: hidden;
+        }
+
+        svg.math-svg {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        svg.math-svg.vertical-svg {
+            width: min(100%, 400px);
+            max-height: 64dvh;
+        }
+
+        svg.plane-svg {
+            display: block;
+            width: min(100%, 540px, 64dvh);
+            height: auto;
+            aspect-ratio: 1 / 1;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        /* Juego 4: Ecuación visual y controles intuitivos de saltos */
+        .jump-equation-banner {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 14px;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--border-strong);
+            border-radius: 16px;
+            padding: 14px 16px;
+            margin-bottom: 14px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+        }
+
+        .eq-box {
+            padding: 7px 13px;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .eq-op {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+        }
+
+        .eq-goal-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 1.5px solid rgba(56, 189, 248, 0.45);
+            color: var(--brand-sky);
+            font-size: 1.1rem;
+        }
+
+        .jump-helper-strip {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 700;
+        }
+
+        .helper-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot-legend {
+            width: 11px;
+            height: 11px;
+            border-radius: 999px;
+            display: inline-block;
+        }
+
+        .delta-controls-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            margin-top: 14px;
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border-subtle);
+        }
+
+        .delta-main-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .delta-input-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 15px;
+            padding: 6px 12px;
+        }
+
+        .delta-display {
+            min-width: 84px;
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 900;
+        }
+
+        .step-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            border: 1px solid var(--border-strong);
+            background: var(--bg-card-elevated);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .step-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: var(--brand-sky);
+        }
+
+        .step-btn:active {
+            transform: scale(0.95);
+        }
+
+        .quick-jump-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .quick-hop-btn {
+            min-height: 40px;
+            padding: 6px 12px;
+            border-radius: 11px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(255, 255, 255, 0.05);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.86rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .quick-hop-btn:hover {
+            transform: translateY(-1px);
+            border-color: var(--border-strong);
+            background: rgba(255, 255, 255, 0.11);
+        }
+
+        /* =========================================================
+           JUEGO 5: BANNER DESTACADO Y CENTRADO DE COORDENADAS
+           ========================================================= */
+        .coord-hero-banner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 10px;
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.9), rgba(30, 41, 59, 0.85));
+            border: 1.5px solid rgba(56, 189, 248, 0.35);
+            border-radius: 18px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            box-shadow: 0 10px 25px rgba(2, 6, 23, 0.35);
+        }
+
+        .coord-banner-kicker {
+            font-size: 0.82rem;
+            font-weight: 900;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--brand-sky);
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .coord-target-pill {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.65rem, 4.4vw, 2.3rem);
+            font-weight: 900;
+            padding: 10px 26px;
+            border-radius: 16px;
+            background: rgba(56, 189, 248, 0.14);
+            border: 2px solid rgba(56, 189, 248, 0.55);
+            color: #ffffff;
+            letter-spacing: 0.04em;
+            box-shadow: 0 0 24px rgba(56, 189, 248, 0.22);
+        }
+
+        .coord-sub-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 10px 18px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        .coord-quad-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(168, 85, 247, 0.15);
+            border: 1px solid rgba(168, 85, 247, 0.4);
+            color: #e9d5ff;
+        }
+
+        .coord-picked-chip {
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #fde68a;
+        }
+
+        /* =========================================================
+           JUEGO 6: SUMAS Y RESTAS DE ENTEROS CON TECLADO INTERACTIVO
+           ========================================================= */
+        .ops-stage {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .ops-problem-story {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(168, 85, 247, 0.12);
+            border: 1px solid rgba(168, 85, 247, 0.35);
+            color: #f3e8ff;
+            padding: 14px 18px;
+            border-radius: 16px;
+            font-size: 1rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        .ops-expression-card {
+            width: 100%;
+            max-width: 720px;
+            background: rgba(15, 23, 42, 0.82);
+            border: 1.5px solid var(--border-strong);
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+        }
+
+        .ops-expression-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.55rem, 4.4vw, 2.35rem);
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            color: #f8fafc;
+            text-align: center;
+        }
+
+        .ops-answer-slot {
+            min-width: 120px;
+            min-height: 58px;
+            padding: 8px 18px;
+            border-radius: 14px;
+            background: rgba(56, 189, 248, 0.12);
+            border: 2.5px dashed var(--brand-sky);
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.55rem, 4.2vw, 2.2rem);
+            font-weight: 900;
+            color: var(--brand-amber);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .ops-hint-box {
+            width: 100%;
+            max-width: 680px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            background: rgba(245, 158, 11, 0.12);
+            border: 1px solid rgba(245, 158, 11, 0.38);
+            color: #fde68a;
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .numpad-container {
+            width: 100%;
+            max-width: 420px;
+            margin: 6px auto 0;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 9px;
+        }
+
+        .pad-key {
+            height: 54px;
+            border-radius: 14px;
+            background: var(--bg-card-elevated);
+            border: 1.5px solid var(--border-strong);
+            color: var(--text-primary);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.25rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .pad-key:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: var(--brand-sky);
+            transform: translateY(-1px);
+        }
+
+        .pad-key:active {
+            transform: scale(0.95);
+        }
+
+        .pad-key.key-neg {
+            background: var(--neg-bg);
+            border-color: var(--neg-border);
+            color: var(--neg-fg);
+            font-size: 1.45rem;
+        }
+
+        .pad-key.key-pos {
+            background: var(--pos-bg);
+            border-color: var(--pos-border);
+            color: var(--pos-fg);
+            font-size: 1.45rem;
+        }
+
+        .pad-key.key-del {
+            background: rgba(245, 158, 11, 0.16);
+            border-color: rgba(245, 158, 11, 0.45);
+            color: #fcd34d;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        @media (max-width: 640px) {
+            .stat-pill { padding: 5px 10px; font-size: 0.78rem; }
+            .btn-menu-toggle { padding: 8px 11px; font-size: 0.82rem; }
+            .btn-home-link { width: 40px; height: 40px; }
+            .op-btn { width: 76px; height: 60px; font-size: 1.7rem; }
+            .btn-check-visual { width: 100%; max-width: 340px; }
+            .eq-box { font-size: 1.05rem; padding: 6px 10px; }
+            .pad-key { height: 50px; font-size: 1.15rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barra superior de navegación y progreso -->
+    <header class="app-header" role="banner">
+        <div class="header-left">
+            <a href="main-index.html" class="btn-home-link" title="Ir al inicio" aria-label="Ir al inicio">
+                <i class="fas fa-home" aria-hidden="true"></i>
+            </a>
+            <div class="app-brand">
+                <div class="app-brand-badge" aria-hidden="true">ℤ</div>
+                <div class="app-title">Suite de Números Enteros</div>
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="stat-pill" title="Puntuación acumulada" aria-label="Puntuación acumulada">
+                <i class="fas fa-star" style="color: var(--brand-amber);" aria-hidden="true"></i>
+                <span id="hud-score">0</span>
+            </div>
+            <div class="stat-pill" title="Racha actual de aciertos" aria-label="Racha actual de aciertos">
+                <i class="fas fa-fire" style="color: var(--brand-rose);" aria-hidden="true"></i>
+                <span id="hud-streak">0</span>
+            </div>
+            <button type="button" class="btn-menu-toggle" onclick="showView('view-main-menu')" aria-label="Abrir menú principal">
+                <i class="fas fa-th-large" aria-hidden="true"></i>
+                <span>Menú</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="main-container" role="main">
+
+        <!-- =========================================================
+             MENÚ PRINCIPAL
+             ========================================================= -->
+        <section id="view-main-menu" class="game-view active" aria-labelledby="main-menu-heading">
+            <div class="menu-hero">
+                <h1 id="main-menu-heading">Laboratorio de Números Enteros</h1>
+                <p>Practica números positivos, cero y negativos desde móvil, tablet o PC con ayudas visuales y respuesta inmediata.</p>
+            </div>
+
+            <div class="integer-key" aria-label="Clasificación de números enteros">
+                <span class="key-tag is-neg">Negativos (-1, -2, -3...)</span>
+                <span class="key-tag is-zero">Cero (0 — Origen)</span>
+                <span class="key-tag is-pos">Positivos (+1, +2, +3...)</span>
+            </div>
+
+            <div class="menu-grid">
+                <button type="button" class="game-card" onclick="showView('view-compare')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-amber);"><i class="fas fa-scale-balanced" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">1. Mayor o Menor (&gt;, &lt;, =)</h2>
+                        <p class="game-card-desc">Compara enteros positivos, negativos y cero en distintos niveles y situaciones reales.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+
+                <button type="button" class="game-card" onclick="showView('view-order')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-violet);"><i class="fas fa-arrow-down-1-9" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">2. Ordenar Enteros</h2>
+                        <p class="game-card-desc">Ordena series de números enteros de menor a mayor o de mayor a menor.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+
+                <button type="button" class="game-card" onclick="showView('view-line-place')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-sky);"><i class="fas fa-location-crosshairs" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">3. Recta Numérica: Ubicar</h2>
+                        <p class="game-card-desc">Coloca el número entero indicado sobre la recta horizontal o vertical observando su distancia al cero.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+
+                <button type="button" class="game-card" onclick="showView('view-line-jump')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-emerald);"><i class="fas fa-shoe-prints" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">4. Recta Numérica: Saltos (+ / −)</h2>
+                        <p class="game-card-desc">Descubre cuánto sumar o restar en recta horizontal o vertical para ir desde el inicio hasta la meta.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+
+                <button type="button" class="game-card" onclick="showView('view-plane')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-rose);"><i class="fas fa-border-all" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">5. Eje de Coordenadas</h2>
+                        <p class="game-card-desc">Sitúa pares ordenados (x, y) positivos y negativos en los cuatro cuadrantes del plano cartesiano.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+
+                <button type="button" class="game-card" onclick="showView('view-ops')">
+                    <div>
+                        <div class="game-card-icon" style="color: var(--brand-teal);"><i class="fas fa-plus-minus" aria-hidden="true"></i></div>
+                        <h2 class="game-card-title">6. Sumas y Restas de Enteros</h2>
+                        <p class="game-card-desc">Resuelve operaciones con enteros en 4 niveles: básico, con paréntesis, combinadas y problemas reales.</p>
+                    </div>
+                    <div class="game-card-cta">Empezar <i class="fas fa-arrow-right" aria-hidden="true"></i></div>
+                </button>
+            </div>
+
+            <div class="mt-6 flex justify-center">
+                <button type="button" class="btn-ghost" onclick="resetProgress()">
+                    <i class="fas fa-rotate-left" aria-hidden="true"></i>
+                    <span>Reiniciar puntuación y racha</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             1. MAYOR O MENOR (INTACTO)
+             ========================================================= -->
+        <section id="view-compare" class="game-view" aria-labelledby="cmp-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="cmp-heading">Mayor o Menor (&gt;, &lt;, =)</h2>
+                        <p>Elige el signo que hace verdadera la relación entre ambos enteros.</p>
+                    </div>
+                    <div class="mode-group" role="group" aria-label="Niveles de comparación">
+                        <button type="button" class="mode-btn active" onclick="cmp_setLevel(1, this)">Nivel 1 (-10 a +10)</button>
+                        <button type="button" class="mode-btn" onclick="cmp_setLevel(2, this)">Nivel 2 (-50 a +50)</button>
+                        <button type="button" class="mode-btn" onclick="cmp_setLevel(3, this)">Nivel 3 (Contextos)</button>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="compare-stage">
+                        <div class="compare-box">
+                            <div id="cmp-left" class="compare-val">+4</div>
+                            <div id="cmp-note-left" class="compare-note"></div>
+                        </div>
+
+                        <div style="font-family: 'Orbitron', sans-serif; font-size: 1.65rem; color: var(--text-secondary);" aria-hidden="true">?</div>
+
+                        <div class="compare-box">
+                            <div id="cmp-right" class="compare-val">-6</div>
+                            <div id="cmp-note-right" class="compare-note"></div>
+                        </div>
+                    </div>
+
+                    <div class="operator-pad" role="group" aria-label="Signos de comparación">
+                        <button type="button" class="op-btn" onclick="cmp_check('>')" aria-label="Mayor que">&gt;</button>
+                        <button type="button" class="op-btn" onclick="cmp_check('=')" aria-label="Igual que">=</button>
+                        <button type="button" class="op-btn" onclick="cmp_check('<')" aria-label="Menor que">&lt;</button>
+                    </div>
+
+                    <div id="cmp-feedback" class="feedback-box" role="status" aria-live="polite">Pulsa un signo para comprobar al instante.</div>
+
+                    <div class="action-bar">
+                        <span style="color: var(--text-secondary); font-size: 0.86rem; font-weight: 700;">
+                            <i class="fas fa-bolt" style="color: var(--brand-amber);" aria-hidden="true"></i> Comprobación automática al elegir signo
+                        </span>
+                        <button type="button" class="btn-ghost" onclick="cmp_next()"><i class="fas fa-rotate" aria-hidden="true"></i> Nuevo par</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             2. ORDENAR ENTEROS (INTACTO)
+             ========================================================= -->
+        <section id="view-order" class="game-view" aria-labelledby="ord-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="ord-heading">Ordenar de Menor a Mayor</h2>
+                        <p>Toca un número para enviarlo a la siguiente casilla libre (o toca una casilla para devolverlo/intercambiarlo).</p>
+                    </div>
+                    <div class="mode-group" role="group" aria-label="Modo de ordenación">
+                        <button type="button" class="mode-btn active" onclick="ord_setMode('asc', this)">Menor a Mayor</button>
+                        <button type="button" class="mode-btn" onclick="ord_setMode('desc', this)">Mayor a Menor</button>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.04em;">NÚMEROS DISPONIBLES:</div>
+                    <div id="ord-pool" class="order-zone"></div>
+
+                    <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 0.04em; margin-top: 14px;">SECUENCIA ORDENADA:</div>
+                    <div id="ord-slots" class="order-zone"></div>
+
+                    <div id="ord-feedback" class="feedback-box" role="status" aria-live="polite">Completa las 5 posiciones y pulsa Comprobar.</div>
+
+                    <div class="action-bar">
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+                            <button type="button" id="ord-check-btn" class="btn-check-visual" onclick="ord_check()">
+                                <span class="check-icon-badge"><i class="fas fa-check-double" aria-hidden="true"></i></span>
+                                <span>Comprobar orden</span>
+                            </button>
+                            <button type="button" class="btn-ghost" onclick="ord_resetSlots()"><i class="fas fa-eraser" aria-hidden="true"></i> Limpiar</button>
+                        </div>
+                        <button type="button" class="btn-ghost" onclick="ord_generate()"><i class="fas fa-shuffle" aria-hidden="true"></i> Nueva serie</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             3. RECTA NUMÉRICA: UBICAR (HORIZONTAL Y VERTICAL)
+             ========================================================= -->
+        <section id="view-line-place" class="game-view" aria-labelledby="place-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="place-heading">Recta Numérica: Ubicar Enteros</h2>
+                        <p>Toca o haz clic en el punto de la recta que corresponde al número pedido.</p>
+                    </div>
+                    <div class="header-controls-stack">
+                        <div class="orient-group" role="group" aria-label="Orientación de la recta numérica">
+                            <button type="button" class="orient-btn active" onclick="place_setOrientation('horizontal', this)">
+                                <i class="fas fa-arrows-left-right" aria-hidden="true"></i> Horizontal ↔
+                            </button>
+                            <button type="button" class="orient-btn" onclick="place_setOrientation('vertical', this)">
+                                <i class="fas fa-arrows-up-down" aria-hidden="true"></i> Vertical ↕
+                            </button>
+                        </div>
+                        <div class="mode-group" role="group" aria-label="Rango de la recta numérica">
+                            <button type="button" class="mode-btn active" onclick="place_setBound(10, this)">[-10, +10]</button>
+                            <button type="button" class="mode-btn" onclick="place_setBound(15, this)">[-15, +15]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <span style="font-weight: 800; color: var(--text-secondary);">OBJETIVO:</span>
+                            <span id="place-target" class="num-pill" style="font-size: 1.45rem;">-3</span>
+                        </div>
+                        <div style="font-size: 0.92rem; color: var(--text-secondary);">
+                            Marcado: <strong id="place-current" style="color: #fff; font-family: 'Orbitron', sans-serif;">0</strong>
+                        </div>
+                    </div>
+
+                    <div id="place-canvas-box" class="canvas-box">
+                        <svg id="place-svg" class="math-svg" viewBox="0 0 920 185" width="920" height="185" role="img" aria-label="Recta numérica interactiva para ubicar números enteros"></svg>
+                    </div>
+
+                    <div id="place-feedback" class="feedback-box" role="status" aria-live="polite">Toca o haz clic en un punto de la recta para comprobar al instante.</div>
+
+                    <div class="action-bar">
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <button type="button" class="btn-ghost" onclick="place_step(-1)" aria-label="Mover 1 unidad negativa y comprobar">-1</button>
+                            <button type="button" class="btn-ghost" onclick="place_step(1)" aria-label="Mover 1 unidad positiva y comprobar">+1</button>
+                            <span style="color: var(--text-secondary); font-size: 0.86rem; font-weight: 700;">
+                                <i class="fas fa-bolt" style="color: var(--brand-sky);" aria-hidden="true"></i> Comprobación automática al tocar
+                            </span>
+                        </div>
+                        <button type="button" class="btn-ghost" onclick="place_newTarget()"><i class="fas fa-forward" aria-hidden="true"></i> Siguiente</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             4. RECTA NUMÉRICA: SALTOS (+ / -) HORIZONTAL / VERTICAL Y BOTÓN CENTRADO
+             ========================================================= -->
+        <section id="view-line-jump" class="game-view" aria-labelledby="jump-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="jump-heading">Recta Numérica: ¿Cuánto Sumar o Restar?</h2>
+                        <p id="jump-subtitle">Empieza en <strong>INICIO</strong> y ajusta cuánto sumar (<b>+</b>, derecha) o restar (<b>−</b>, izquierda) para llegar a la <strong>META</strong>.</p>
+                    </div>
+                    <div class="header-controls-stack">
+                        <div class="orient-group" role="group" aria-label="Orientación de la recta de saltos">
+                            <button type="button" class="orient-btn active" onclick="jump_setOrientation('horizontal', this)">
+                                <i class="fas fa-arrows-left-right" aria-hidden="true"></i> Horizontal ↔
+                            </button>
+                            <button type="button" class="orient-btn" onclick="jump_setOrientation('vertical', this)">
+                                <i class="fas fa-arrows-up-down" aria-hidden="true"></i> Vertical ↕
+                            </button>
+                        </div>
+                        <div class="mode-group" role="group" aria-label="Rango de la recta de saltos">
+                            <button type="button" class="mode-btn active" onclick="jump_setBound(10, this)">[-10, +10]</button>
+                            <button type="button" class="mode-btn" onclick="jump_setBound(12, this)">[-12, +12]</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <!-- Ecuación visual clara paso a paso -->
+                    <div class="jump-equation-banner" aria-label="Ecuación de movimiento en la recta">
+                        <span class="eq-box" id="jump-eq-start">-4</span>
+                        <span class="eq-op" id="jump-eq-sign">+</span>
+                        <span class="eq-box" id="jump-eq-delta">0</span>
+                        <span class="eq-op">=</span>
+                        <span class="eq-box" id="jump-eq-landing">-4</span>
+                        <span class="eq-goal-chip" title="Número objetivo al que debes llegar">
+                            <i class="fas fa-flag-checkered" aria-hidden="true"></i>
+                            <span>Meta: <strong id="jump-goal-label">+3</strong></span>
+                        </span>
+                    </div>
+
+                    <div id="jump-helper-strip" class="jump-helper-strip" aria-hidden="true">
+                        <span class="helper-item"><span class="dot-legend" style="background:#cbd5e1;"></span> Inicio</span>
+                        <span class="helper-item"><span class="dot-legend" style="background:#fbbf24;"></span> Tu posición actual</span>
+                        <span class="helper-item"><span class="dot-legend" style="border:2.5px solid #38bdf8; background:transparent;"></span> Meta objetivo</span>
+                        <span class="helper-item" id="jump-leg-pos"><i class="fas fa-arrow-right" style="color:#4ade80;"></i> Derecha = sumar (+)</span>
+                        <span class="helper-item" id="jump-leg-neg"><i class="fas fa-arrow-left" style="color:#fb7185;"></i> Izquierda = restar (−)</span>
+                    </div>
+
+                    <div id="jump-canvas-box" class="canvas-box">
+                        <svg id="jump-svg" class="math-svg" viewBox="0 0 920 215" width="920" height="215" role="img" aria-label="Recta numérica con salto desde el número inicial hasta la posición actual y meta"></svg>
+                    </div>
+
+                    <div class="delta-controls-panel">
+                        <div class="delta-main-row">
+                            <span style="font-weight: 800; color: var(--text-secondary);">SALTO / OPERACIÓN:</span>
+                            <div class="delta-input-wrap">
+                                <button type="button" class="step-btn" onclick="jump_changeDelta(-1)" aria-label="Restar 1 al salto">−</button>
+                                <span id="jump-delta-val" class="delta-display">0</span>
+                                <button type="button" class="step-btn" onclick="jump_changeDelta(1)" aria-label="Sumar 1 al salto">+</button>
+                            </div>
+                            <button type="button" class="btn-ghost" onclick="jump_setDelta(0)">
+                                <i class="fas fa-undo" aria-hidden="true"></i> Poner en 0
+                            </button>
+                        </div>
+
+                        <div class="quick-jump-row" aria-label="Saltos rápidos">
+                            <span style="font-size: 0.8rem; color: var(--text-secondary); font-weight: 700;">Atajos:</span>
+                            <button type="button" class="quick-hop-btn is-neg" onclick="jump_changeDelta(-5)">−5</button>
+                            <button type="button" class="quick-hop-btn is-neg" onclick="jump_changeDelta(-2)">−2</button>
+                            <button type="button" class="quick-hop-btn is-pos" onclick="jump_changeDelta(2)">+2</button>
+                            <button type="button" class="quick-hop-btn is-pos" onclick="jump_changeDelta(5)">+5</button>
+                        </div>
+                    </div>
+
+                    <div id="jump-feedback" class="feedback-box" role="status" aria-live="polite">
+                        Observa el arco en la recta y pulsa Comprobar salto cuando llegues a la meta.
+                    </div>
+
+                    <!-- Botón Comprobar salto centrado y destacado -->
+                    <div class="action-bar-centered">
+                        <button type="button" id="jump-check-btn" class="btn-check-visual" onclick="jump_check()">
+                            <span class="check-icon-badge"><i class="fas fa-shoe-prints" aria-hidden="true"></i></span>
+                            <span>Comprobar salto</span>
+                        </button>
+                        <button type="button" class="btn-ghost" onclick="jump_newRound()"><i class="fas fa-forward" aria-hidden="true"></i> Nuevo reto</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             5. EJE DE COORDENADAS CARTESIANAS (COORDENADA CENTRADA Y VISTOSA)
+             ========================================================= -->
+        <section id="view-plane" class="game-view" aria-labelledby="plane-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="plane-heading">Eje de Coordenadas Cartesianas</h2>
+                        <p>Haz clic o toca el cruce exacto de la cuadrícula para ubicar el par ordenado (x, y).</p>
+                    </div>
+                    <div class="mode-group" role="group" aria-label="Escala del plano cartesiano">
+                        <button type="button" class="mode-btn active" onclick="plane_setBound(5, this)">[-5, +5]</button>
+                        <button type="button" class="mode-btn" onclick="plane_setBound(7, this)">[-7, +7]</button>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <!-- Banner superior vistoso y centrado para la coordenada objetivo -->
+                    <div class="coord-hero-banner" aria-label="Coordenada objetivo a ubicar">
+                        <div class="coord-banner-kicker">
+                            <i class="fas fa-crosshairs" aria-hidden="true"></i>
+                            <span>UBICA LA COORDENADA (X, Y)</span>
+                        </div>
+                        <div id="plane-target" class="coord-target-pill">(+2, -3)</div>
+                        <div class="coord-sub-row">
+                            <span id="plane-quadrant" class="coord-quad-chip">Cuadrante IV: +, −</span>
+                            <span class="coord-picked-chip">
+                                <i class="fas fa-map-pin" aria-hidden="true"></i>
+                                Marcado actual: <strong id="plane-picked" style="font-family: 'Orbitron', sans-serif;">Ninguno</strong>
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="plane-canvas-box">
+                        <svg id="plane-svg" class="math-svg plane-svg" viewBox="0 0 560 560" width="560" height="560" role="img" aria-label="Plano cartesiano interactivo para ubicar coordenadas x e y"></svg>
+                    </div>
+
+                    <div id="plane-feedback" class="feedback-box" role="status" aria-live="polite">
+                        Primero avanza o retrocede en el eje horizontal <b>X</b> y luego sube o baja en el eje vertical <b>Y</b>.
+                    </div>
+
+                    <div class="action-bar-centered">
+                        <button type="button" id="plane-check-btn" class="btn-check-visual" onclick="plane_check()">
+                            <span class="check-icon-badge"><i class="fas fa-location-dot" aria-hidden="true"></i></span>
+                            <span>Comprobar punto</span>
+                        </button>
+                        <button type="button" class="btn-ghost" onclick="plane_newPoint()"><i class="fas fa-forward" aria-hidden="true"></i> Nueva coordenada</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =========================================================
+             6. SUMAS Y RESTAS DE ENTEROS CON NIVELES (NUEVO)
+             ========================================================= -->
+        <section id="view-ops" class="game-view" aria-labelledby="ops-heading">
+            <div class="module-shell">
+                <div class="module-header">
+                    <div>
+                        <h2 id="ops-heading">Sumas y Restas de Números Enteros</h2>
+                        <p>Calcula el resultado exacto usando el teclado numérico en pantalla o tu teclado físico.</p>
+                    </div>
+                    <div class="mode-group" role="group" aria-label="Niveles de sumas y restas">
+                        <button type="button" class="mode-btn active" onclick="ops_setLevel(1, this)">Nivel 1: Básico</button>
+                        <button type="button" class="mode-btn" onclick="ops_setLevel(2, this)">Nivel 2: Paréntesis</button>
+                        <button type="button" class="mode-btn" onclick="ops_setLevel(3, this)">Nivel 3: Combinadas</button>
+                        <button type="button" class="mode-btn" onclick="ops_setLevel(4, this)">Nivel 4: Problemas</button>
+                    </div>
+                </div>
+
+                <div class="surface-card">
+                    <div class="ops-stage">
+                        <div id="ops-story" class="ops-problem-story" style="display: none;"></div>
+
+                        <div class="ops-expression-card">
+                            <span id="ops-expr" class="ops-expression-text">-4 + 7 =</span>
+                            <div id="ops-input-display" class="ops-answer-slot" aria-live="polite" aria-label="Tu respuesta numérica">?</div>
+                        </div>
+
+                        <div id="ops-hint-box" class="ops-hint-box" style="display: none;"></div>
+                    </div>
+
+                    <!-- Teclado numérico táctil -->
+                    <div class="numpad-container" role="group" aria-label="Teclado numérico para responder">
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('7')">7</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('8')">8</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('9')">9</button>
+                        <button type="button" class="pad-key key-neg" onclick="ops_setSign('-')" aria-label="Signo negativo">−</button>
+
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('4')">4</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('5')">5</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('6')">6</button>
+                        <button type="button" class="pad-key key-pos" onclick="ops_setSign('+')" aria-label="Signo positivo">+</button>
+
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('1')">1</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('2')">2</button>
+                        <button type="button" class="pad-key" onclick="ops_pressDigit('3')">3</button>
+                        <button type="button" class="pad-key key-del" onclick="ops_backspace()" aria-label="Borrar último dígito">
+                            <i class="fas fa-delete-left" aria-hidden="true"></i>&nbsp;Borrar
+                        </button>
+
+                        <button type="button" class="pad-key" style="grid-column: span 2;" onclick="ops_pressDigit('0')">0</button>
+                        <button type="button" class="pad-key key-del" style="grid-column: span 2;" onclick="ops_clearInput()">
+                            <i class="fas fa-eraser" aria-hidden="true"></i>&nbsp;Limpiar
+                        </button>
+                    </div>
+
+                    <div id="ops-feedback" class="feedback-box" role="status" aria-live="polite">
+                        Introduce el resultado y pulsa Comprobar resultado.
+                    </div>
+
+                    <div class="action-bar-centered">
+                        <button type="button" id="ops-check-btn" class="btn-check-visual" onclick="ops_check()">
+                            <span class="check-icon-badge"><i class="fas fa-calculator" aria-hidden="true"></i></span>
+                            <span>Comprobar resultado</span>
+                        </button>
+                        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                            <button type="button" class="btn-ghost" onclick="ops_toggleHint()">
+                                <i class="fas fa-lightbulb" style="color: var(--brand-amber);" aria-hidden="true"></i> Ver pista
+                            </button>
+                            <button type="button" class="btn-ghost" onclick="ops_next()">
+                                <i class="fas fa-forward" aria-hidden="true"></i> Siguiente operación
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* =========================================================================
+           NÚCLEO DE ESTADO, PERSISTENCIA SEGURA, AUDIO Y NAVEGACIÓN
+           ========================================================================= */
+        const STORAGE_KEY = 'suite_enteros_z_stats_v1';
+        const suiteState = {
+            view: 'view-main-menu',
+            score: 0,
+            streak: 0,
+            lastCmpSign: null
+        };
+
+        function loadSavedStats() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (typeof parsed.score === 'number' && Number.isFinite(parsed.score)) {
+                    suiteState.score = Math.max(0, Math.floor(parsed.score));
+                }
+                if (typeof parsed.streak === 'number' && Number.isFinite(parsed.streak)) {
+                    suiteState.streak = Math.max(0, Math.floor(parsed.streak));
+                }
+            } catch (_) {
+                // Ignorar si el almacenamiento está bloqueado por privacidad
+            }
+        }
+
+        function saveStats() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    score: suiteState.score,
+                    streak: suiteState.streak
+                }));
+            } catch (_) {}
+        }
+
+        function resetProgress() {
+            suiteState.score = 0;
+            suiteState.streak = 0;
+            saveStats();
+            renderHud();
+            playFeedbackSound(true);
+        }
+
+        let audioCtx = null;
+        function playFeedbackSound(ok) {
+            try {
+                if (!audioCtx) {
+                    const Ctx = window.AudioContext || window.webkitAudioContext;
+                    if (!Ctx) return;
+                    audioCtx = new Ctx();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.type = ok ? 'sine' : 'triangle';
+                osc.frequency.setValueAtTime(ok ? 587.33 : 165, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                osc.start();
+                osc.stop(audioCtx.currentTime + (ok ? 0.15 : 0.2));
+            } catch (_) {}
+        }
+
+        function setCheckButtonState(btnId, state) {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.classList.remove('is-success', 'is-retry');
+            if (state === 'success') btn.classList.add('is-success');
+            if (state === 'retry') btn.classList.add('is-retry');
+        }
+
+        function addScore(points) {
+            suiteState.score += points;
+            suiteState.streak += 1;
+            saveStats();
+            renderHud();
+            playFeedbackSound(true);
+        }
+
+        function resetStreak() {
+            suiteState.streak = 0;
+            saveStats();
+            renderHud();
+            playFeedbackSound(false);
+        }
+
+        function renderHud() {
+            document.getElementById('hud-score').textContent = suiteState.score;
+            document.getElementById('hud-streak').textContent = suiteState.streak;
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatSigned(n) {
+            return n > 0 ? `+${n}` : `${n}`;
+        }
+
+        function signToneClass(n) {
+            if (n > 0) return 'is-pos';
+            if (n < 0) return 'is-neg';
+            return 'is-zero';
+        }
+
+        function signHex(n) {
+            if (n > 0) return '#4ade80';
+            if (n < 0) return '#fb7185';
+            return '#38bdf8';
+        }
+
+        function showView(viewId) {
+            document.querySelectorAll('.game-view').forEach(v => v.classList.remove('active'));
+            const target = document.getElementById(viewId);
+            if (!target) return;
+            target.classList.add('active');
+            suiteState.view = viewId;
+            try {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } catch (_) {
+                window.scrollTo(0, 0);
+            }
+
+            if (viewId === 'view-compare') cmp_next();
+            if (viewId === 'view-order') ord_generate();
+            if (viewId === 'view-line-place') { place_render(); place_newTarget(); }
+            if (viewId === 'view-line-jump') { jump_newRound(); }
+            if (viewId === 'view-plane') { plane_render(); plane_newPoint(); }
+            if (viewId === 'view-ops') { ops_next(); }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (suiteState.view === 'view-compare') {
+                if (e.key === '>') cmp_check('>');
+                if (e.key === '<') cmp_check('<');
+                if (e.key === '=') cmp_check('=');
+            } else if (suiteState.view === 'view-line-place') {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); place_step(-1); }
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); place_step(1); }
+            } else if (suiteState.view === 'view-line-jump') {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') { e.preventDefault(); jump_changeDelta(-1); }
+                if (e.key === 'ArrowRight' || e.key === 'ArrowUp') { e.preventDefault(); jump_changeDelta(1); }
+                if (e.key === 'Enter') { e.preventDefault(); jump_check(); }
+            } else if (suiteState.view === 'view-order') {
+                if (e.key === 'Enter') { e.preventDefault(); ord_check(); }
+            } else if (suiteState.view === 'view-plane') {
+                if (e.key === 'Enter') { e.preventDefault(); plane_check(); }
+            } else if (suiteState.view === 'view-ops') {
+                if (/^[0-9]$/.test(e.key)) { e.preventDefault(); ops_pressDigit(e.key); }
+                else if (e.key === '-') { e.preventDefault(); ops_setSign('-'); }
+                else if (e.key === '+') { e.preventDefault(); ops_setSign('+'); }
+                else if (e.key === 'Backspace') { e.preventDefault(); ops_backspace(); }
+                else if (e.key === 'Delete' || e.key === 'Escape') { e.preventDefault(); ops_clearInput(); }
+                else if (e.key === 'Enter') { e.preventDefault(); ops_check(); }
+            }
+        });
+
+        /* =========================================================================
+           1. MAYOR O MENOR (INTACTO)
+           ========================================================================= */
+        const cmpState = { level: 1, a: 0, b: 0, chosenSign: null };
+
+        function cmp_setLevel(lvl, btn) {
+            cmpState.level = lvl;
+            document.querySelectorAll('#view-compare .mode-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            cmp_next();
+        }
+
+        function cmp_next() {
+            const fb = document.getElementById('cmp-feedback');
+            fb.className = 'feedback-box';
+            fb.textContent = 'Pulsa un signo para comprobar al instante.';
+
+            let a = 0, b = 0, noteA = '', noteB = '';
+
+            if (cmpState.level === 1) {
+                a = randInt(-10, 10);
+                b = randInt(-10, 10);
+                if (Math.random() < 0.18) b = a;
+            } else if (cmpState.level === 2) {
+                a = randInt(-50, 50);
+                b = randInt(-50, 50);
+                if (Math.random() < 0.15) b = a;
+            } else {
+                const themes = [
+                    { unit: '°C', a: 'Temperatura A', b: 'Temperatura B' },
+                    { unit: ' m', a: 'Cota A', b: 'Cota B' },
+                    { unit: ' pts', a: 'Balance A', b: 'Balance B' }
+                ];
+                const t = themes[randInt(0, themes.length - 1)];
+                a = randInt(-25, 25);
+                b = randInt(-25, 25);
+                if (Math.random() < 0.18) b = a;
+                noteA = `${t.a}: ${formatSigned(a)}${t.unit}`;
+                noteB = `${t.b}: ${formatSigned(b)}${t.unit}`;
+            }
+
+            cmpState.a = a;
+            cmpState.b = b;
+
+            const leftEl = document.getElementById('cmp-left');
+            const rightEl = document.getElementById('cmp-right');
+            leftEl.textContent = formatSigned(a);
+            rightEl.textContent = formatSigned(b);
+            leftEl.style.color = signHex(a);
+            rightEl.style.color = signHex(b);
+
+            document.getElementById('cmp-note-left').textContent = noteA;
+            document.getElementById('cmp-note-right').textContent = noteB;
+        }
+
+        function cmp_check(sign) {
+            const { a, b } = cmpState;
+            const expected = a > b ? '>' : a < b ? '<' : '=';
+            const fb = document.getElementById('cmp-feedback');
+
+            if (sign === expected) {
+                addScore(10);
+                fb.className = 'feedback-box success';
+                fb.textContent = `¡Correcto! ${formatSigned(a)} ${expected} ${formatSigned(b)}.`;
+                setTimeout(cmp_next, 900);
+            } else {
+                resetStreak();
+                fb.className = 'feedback-box error';
+                fb.textContent = (a < 0 && b < 0)
+                    ? 'Revisa bien: entre dos negativos es menor el que está más a la izquierda.'
+                    : 'Revisa bien: en la recta numérica, un número es mayor cuanto más a la derecha está.';
+            }
+        }
+
+        /* =========================================================================
+           2. ORDENAR ENTEROS (INTACTO)
+           ========================================================================= */
+        const ordState = {
+            mode: 'asc',
+            numbers: [],
+            slots: [],
+            selected: null
+        };
+
+        function ord_setMode(mode, btn) {
+            ordState.mode = mode;
+            document.querySelectorAll('#view-order .mode-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            document.getElementById('ord-heading').textContent =
+                mode === 'asc' ? 'Ordenar de Menor a Mayor' : 'Ordenar de Mayor a Menor';
+            ord_generate();
+        }
+
+        function ord_generate() {
+            setCheckButtonState('ord-check-btn', 'ready');
+            const unique = new Set();
+            while (unique.size < 5) {
+                unique.add(randInt(-15, 15));
+            }
+            ordState.numbers = Array.from(unique).sort(() => Math.random() - 0.5);
+            ordState.slots = Array(5).fill(null);
+            ordState.selected = null;
+
+            const fb = document.getElementById('ord-feedback');
+            fb.className = 'feedback-box';
+            fb.textContent = ordState.mode === 'asc'
+                ? 'Coloca los números desde el más pequeño hasta el más grande.'
+                : 'Coloca los números desde el más grande hasta el más pequeño.';
+
+            ord_render();
+        }
+
+        function ord_resetSlots() {
+            setCheckButtonState('ord-check-btn', 'ready');
+            ordState.slots = Array(ordState.numbers.length).fill(null);
+            ordState.selected = null;
+            ord_render();
+        }
+
+        function ord_pickNum(num) {
+            if (ordState.slots.includes(num)) return;
+            const emptyIdx = ordState.slots.indexOf(null);
+            if (emptyIdx !== -1) {
+                ordState.slots[emptyIdx] = num;
+                ordState.selected = null;
+                ord_render();
+            } else {
+                ordState.selected = (ordState.selected === num) ? null : num;
+                ord_render();
+            }
+        }
+
+        function ord_clickSlot(idx) {
+            if (ordState.selected !== null) {
+                const prev = ordState.slots.indexOf(ordState.selected);
+                if (prev !== -1) ordState.slots[prev] = null;
+                ordState.slots[idx] = ordState.selected;
+                ordState.selected = null;
+                ord_render();
+                return;
+            }
+            if (ordState.slots[idx] !== null) {
+                ordState.slots[idx] = null;
+                ord_render();
+            }
+        }
+
+        function ord_render() {
+            const pool = document.getElementById('ord-pool');
+            const slots = document.getElementById('ord-slots');
+            pool.innerHTML = '';
+            slots.innerHTML = '';
+
+            ordState.numbers.forEach(num => {
+                const used = ordState.slots.includes(num);
+                const chip = document.createElement('button');
+                chip.type = 'button';
+                chip.className = `num-chip ${signToneClass(num)} ${used ? 'is-used' : ''} ${ordState.selected === num ? 'is-selected' : ''}`;
+                chip.textContent = formatSigned(num);
+                chip.disabled = used;
+                chip.onclick = () => ord_pickNum(num);
+                pool.appendChild(chip);
+            });
+
+            ordState.slots.forEach((val, i) => {
+                const box = document.createElement('button');
+                box.type = 'button';
+                box.className = 'slot-card';
+                if (val !== null) {
+                    box.textContent = formatSigned(val);
+                    box.style.color = signHex(val);
+                    box.style.borderColor = 'rgba(56, 189, 248, 0.55)';
+                    box.setAttribute('aria-label', `Posición ${i + 1}: ${formatSigned(val)}. Pulsar para quitar.`);
+                } else {
+                    box.textContent = `${i + 1}º`;
+                    box.style.color = 'rgba(148, 163, 184, 0.45)';
+                    box.setAttribute('aria-label', `Posición ${i + 1} vacía`);
+                }
+                box.onclick = () => ord_clickSlot(i);
+                slots.appendChild(box);
+            });
+        }
+
+        function ord_check() {
+            const fb = document.getElementById('ord-feedback');
+            if (ordState.slots.includes(null)) {
+                setCheckButtonState('ord-check-btn', 'retry');
+                fb.className = 'feedback-box warn';
+                fb.textContent = 'Completa las 5 casillas antes de comprobar.';
+                return;
+            }
+            const sorted = [...ordState.numbers].sort((a, b) => ordState.mode === 'asc' ? a - b : b - a);
+            const ok = ordState.slots.every((v, i) => v === sorted[i]);
+
+            if (ok) {
+                addScore(15);
+                setCheckButtonState('ord-check-btn', 'success');
+                fb.className = 'feedback-box success';
+                fb.textContent = '¡Orden correcto! Gran trabajo con los números enteros.';
+                setTimeout(ord_generate, 1100);
+            } else {
+                resetStreak();
+                setCheckButtonState('ord-check-btn', 'retry');
+                fb.className = 'feedback-box error';
+                fb.textContent = 'Ese orden no coincide. Revisa las posiciones a izquierda y derecha del 0.';
+            }
+        }
+
+        /* =========================================================================
+           3. RECTA NUMÉRICA: UBICAR (HORIZONTAL Y VERTICAL)
+           ========================================================================= */
+        const placeState = { bound: 10, target: 0, current: 0, orientation: 'horizontal' };
+
+        function place_setOrientation(orient, btn) {
+            placeState.orientation = orient;
+            document.querySelectorAll('#view-line-place .orient-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            place_render();
+        }
+
+        function place_setBound(b, btn) {
+            placeState.bound = b;
+            document.querySelectorAll('#view-line-place .mode-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            placeState.current = 0;
+            place_render();
+            place_newTarget();
+        }
+
+        function place_newTarget() {
+            let t = randInt(-placeState.bound, placeState.bound);
+            if (t === placeState.target) t = (t === 0) ? 2 : -t;
+            placeState.target = t;
+
+            const badge = document.getElementById('place-target');
+            badge.textContent = formatSigned(t);
+            badge.className = `num-pill ${signToneClass(t)}`;
+
+            const fb = document.getElementById('place-feedback');
+            fb.className = 'feedback-box';
+            fb.textContent = 'Toca o haz clic en el punto correspondiente sobre la recta para comprobar al instante.';
+        }
+
+        function place_step(delta) {
+            placeState.current = Math.max(-placeState.bound, Math.min(placeState.bound, placeState.current + delta));
+            place_render();
+            place_check();
+        }
+
+        function place_render() {
+            const svg = document.getElementById('place-svg');
+            const box = document.getElementById('place-canvas-box');
+            const B = placeState.bound;
+            const isVert = placeState.orientation === 'vertical';
+
+            if (isVert) {
+                box.classList.add('is-vertical');
+                svg.classList.add('vertical-svg');
+                const W = 380, H = 640;
+                svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                svg.setAttribute('width', W);
+                svg.setAttribute('height', H);
+
+                const padY = 46, xAxis = 175;
+                const step = (H - padY * 2) / (B * 2);
+                // Positivos arriba, 0 en el centro, negativos abajo
+                const yOf = (n) => padY + (B - n) * step;
+
+                let html = `
+                    <line x1="${xAxis}" y1="${padY - 18}" x2="${xAxis}" y2="${H - padY + 18}" stroke="#94a3b8" stroke-width="3" />
+                    <polygon points="${xAxis},${padY - 26} ${xAxis - 7},${padY - 14} ${xAxis + 7},${padY - 14}" fill="#94a3b8" />
+                    <polygon points="${xAxis},${H - padY + 26} ${xAxis - 7},${H - padY + 14} ${xAxis + 7},${H - padY + 14}" fill="#94a3b8" />
+                    <text x="${xAxis}" y="${padY - 31}" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">POSITIVOS (+)</text>
+                    <text x="${xAxis}" y="${H - padY + 39}" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="middle">NEGATIVOS (−)</text>
+                `;
+
+                const y0 = yOf(0);
+                const yCur = yOf(placeState.current);
+                if (placeState.current !== 0) {
+                    const c = signHex(placeState.current);
+                    html += `<line x1="${xAxis + 34}" y1="${y0}" x2="${xAxis + 34}" y2="${yCur}" stroke="${c}" stroke-width="3.5" stroke-dasharray="6,4" />`;
+                    html += `<text x="${xAxis + 46}" y="${(y0 + yCur) / 2 + 4}" fill="${c}" font-size="13" font-weight="bold" text-anchor="start">${formatSigned(placeState.current)} desde 0</text>`;
+                }
+
+                for (let n = -B; n <= B; n++) {
+                    const cy = yOf(n);
+                    const isZero = n === 0;
+                    const tickW = isZero ? 18 : (n % 5 === 0 ? 13 : 8);
+                    const col = signHex(n);
+
+                    html += `<line x1="${xAxis - tickW}" y1="${cy}" x2="${xAxis + tickW}" y2="${cy}" stroke="${col}" stroke-width="${isZero ? 3.5 : 2}" />`;
+                    if (B <= 10 || n % 2 === 0 || Math.abs(n) === B) {
+                        html += `<text x="${xAxis - 24}" y="${cy + 4.5}" fill="${col}" font-size="${B > 10 ? 11.5 : 13}" font-weight="bold" text-anchor="end">${n === 0 ? '0' : formatSigned(n)}</text>`;
+                    }
+                    html += `<circle cx="${xAxis}" cy="${cy}" r="${Math.min(18, step * 0.46)}" fill="transparent" style="cursor:pointer" onclick="place_select(${n})" />`;
+                }
+
+                html += `<circle cx="${xAxis}" cy="${yCur}" r="10.5" fill="#fbbf24" stroke="#070d19" stroke-width="3" style="pointer-events:none" />`;
+                svg.innerHTML = html;
+            } else {
+                box.classList.remove('is-vertical');
+                svg.classList.remove('vertical-svg');
+                const W = 920, H = 185;
+                svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                svg.setAttribute('width', W);
+                svg.setAttribute('height', H);
+
+                const padX = 52, yAxis = 98;
+                const step = (W - padX * 2) / (B * 2);
+                const xOf = (n) => padX + (n + B) * step;
+
+                let html = `
+                    <line x1="${padX - 16}" y1="${yAxis}" x2="${W - padX + 16}" y2="${yAxis}" stroke="#94a3b8" stroke-width="3" />
+                    <polygon points="${W - padX + 24},${yAxis} ${W - padX + 12},${yAxis - 7} ${W - padX + 12},${yAxis + 7}" fill="#94a3b8" />
+                    <polygon points="${padX - 24},${yAxis} ${padX - 12},${yAxis - 7} ${padX - 12},${yAxis + 7}" fill="#94a3b8" />
+                `;
+
+                const x0 = xOf(0);
+                const xCur = xOf(placeState.current);
+                if (placeState.current !== 0) {
+                    const c = signHex(placeState.current);
+                    html += `<line x1="${x0}" y1="${yAxis - 24}" x2="${xCur}" y2="${yAxis - 24}" stroke="${c}" stroke-width="3.5" stroke-dasharray="6,4" />`;
+                    html += `<text x="${(x0 + xCur) / 2}" y="${yAxis - 32}" fill="${c}" font-size="13" font-weight="bold" text-anchor="middle">${formatSigned(placeState.current)} desde 0</text>`;
+                }
+
+                for (let n = -B; n <= B; n++) {
+                    const cx = xOf(n);
+                    const isZero = n === 0;
+                    const tickH = isZero ? 17 : (n % 5 === 0 ? 12 : 8);
+                    const col = signHex(n);
+
+                    html += `<line x1="${cx}" y1="${yAxis - tickH}" x2="${cx}" y2="${yAxis + tickH}" stroke="${col}" stroke-width="${isZero ? 3.5 : 2}" />`;
+                    if (B <= 10 || n % 2 === 0 || Math.abs(n) === B) {
+                        html += `<text x="${cx}" y="${yAxis + 33}" fill="${col}" font-size="${B > 10 ? 11 : 13}" font-weight="bold" text-anchor="middle">${n === 0 ? '0' : formatSigned(n)}</text>`;
+                    }
+                    html += `<circle cx="${cx}" cy="${yAxis}" r="${Math.min(18, step * 0.45)}" fill="transparent" style="cursor:pointer" onclick="place_select(${n})" />`;
+                }
+
+                html += `<circle cx="${xCur}" cy="${yAxis}" r="11" fill="#fbbf24" stroke="#070d19" stroke-width="3" style="pointer-events:none" />`;
+                svg.innerHTML = html;
+            }
+
+            const curEl = document.getElementById('place-current');
+            curEl.textContent = formatSigned(placeState.current);
+            curEl.style.color = signHex(placeState.current);
+        }
+
+        function place_select(n) {
+            placeState.current = n;
+            place_render();
+            place_check();
+        }
+
+        function place_check() {
+            const fb = document.getElementById('place-feedback');
+            if (placeState.current === placeState.target) {
+                addScore(12);
+                fb.className = 'feedback-box success';
+                fb.textContent = `¡Exacto! Has ubicado ${formatSigned(placeState.target)} en la recta numérica.`;
+                setTimeout(place_newTarget, 950);
+            } else {
+                resetStreak();
+                fb.className = 'feedback-box error';
+                fb.textContent = `Tocaste ${formatSigned(placeState.current)}, pero el objetivo es ${formatSigned(placeState.target)}. Sigue intentándolo.`;
+            }
+        }
+
+        /* =========================================================================
+           4. RECTA NUMÉRICA: SALTOS (+ / -) HORIZONTAL Y VERTICAL
+           ========================================================================= */
+        const jumpState = { bound: 10, start: -4, goal: 3, delta: 0, orientation: 'horizontal' };
+
+        function jump_setOrientation(orient, btn) {
+            jumpState.orientation = orient;
+            document.querySelectorAll('#view-line-jump .orient-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+
+            const isVert = orient === 'vertical';
+            document.getElementById('jump-subtitle').innerHTML = isVert
+                ? 'Empieza en <strong>INICIO</strong> y ajusta cuánto sumar (<b>+</b>, subir) o restar (<b>−</b>, bajar) para llegar a la <strong>META</strong>.'
+                : 'Empieza en <strong>INICIO</strong> y ajusta cuánto sumar (<b>+</b>, derecha) o restar (<b>−</b>, izquierda) para llegar a la <strong>META</strong>.';
+
+            document.getElementById('jump-leg-pos').innerHTML = isVert
+                ? '<i class="fas fa-arrow-up" style="color:#4ade80;"></i> Subir = sumar (+)'
+                : '<i class="fas fa-arrow-right" style="color:#4ade80;"></i> Derecha = sumar (+)';
+
+            document.getElementById('jump-leg-neg').innerHTML = isVert
+                ? '<i class="fas fa-arrow-down" style="color:#fb7185;"></i> Bajar = restar (−)'
+                : '<i class="fas fa-arrow-left" style="color:#fb7185;"></i> Izquierda = restar (−)';
+
+            jump_render();
+        }
+
+        function jump_setBound(b, btn) {
+            jumpState.bound = b;
+            document.querySelectorAll('#view-line-jump .mode-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            jump_newRound();
+        }
+
+        function jump_newRound() {
+            setCheckButtonState('jump-check-btn', 'ready');
+            const B = jumpState.bound;
+            let start = randInt(-B + 3, B - 3);
+            let goal = randInt(-B + 2, B - 2);
+            while (goal === start || Math.abs(goal - start) > B + 2) {
+                goal = randInt(-B + 2, B - 2);
+            }
+            jumpState.start = start;
+            jumpState.goal = goal;
+            jumpState.delta = 0;
+
+            const goalLabel = document.getElementById('jump-goal-label');
+            goalLabel.textContent = formatSigned(goal);
+
+            const fb = document.getElementById('jump-feedback');
+            fb.className = 'feedback-box';
+            const isVert = jumpState.orientation === 'vertical';
+            const dirHint = goal > start
+                ? (isVert ? 'hacia arriba (+ sumar)' : 'a la derecha (+ sumar)')
+                : (isVert ? 'hacia abajo (− restar)' : 'a la izquierda (− restar)');
+            fb.textContent = `Empiezas en ${formatSigned(start)} y quieres llegar a ${formatSigned(goal)}: avanza ${dirHint}.`;
+
+            jump_render();
+        }
+
+        function jump_changeDelta(step) {
+            setCheckButtonState('jump-check-btn', 'ready');
+            const B = jumpState.bound;
+            const fb = document.getElementById('jump-feedback');
+            const next = jumpState.delta + step;
+            const landing = jumpState.start + next;
+
+            if (landing < -B || landing > B) {
+                fb.className = 'feedback-box warn';
+                fb.textContent = `Ese salto se saldría del límite de la recta (${formatSigned(-B)} a ${formatSigned(B)}).`;
+                return;
+            }
+
+            jumpState.delta = next;
+            fb.className = 'feedback-box';
+            fb.textContent = `Desde ${formatSigned(jumpState.start)} con ${formatSigned(jumpState.delta)} llegas a ${formatSigned(landing)} (Meta: ${formatSigned(jumpState.goal)}).`;
+            jump_render();
+        }
+
+        function jump_setDelta(val) {
+            setCheckButtonState('jump-check-btn', 'ready');
+            jumpState.delta = val;
+            jump_render();
+        }
+
+        function jump_render() {
+            const svg = document.getElementById('jump-svg');
+            const box = document.getElementById('jump-canvas-box');
+            const B = jumpState.bound;
+            const landing = jumpState.start + jumpState.delta;
+            const isVert = jumpState.orientation === 'vertical';
+
+            if (isVert) {
+                box.classList.add('is-vertical');
+                svg.classList.add('vertical-svg');
+                const W = 400, H = 640;
+                svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                svg.setAttribute('width', W);
+                svg.setAttribute('height', H);
+
+                const padY = 48, xAxis = 180;
+                const step = (H - padY * 2) / (B * 2);
+                const yOf = (n) => padY + (B - n) * step;
+
+                const yStart = yOf(jumpState.start);
+                const yGoal = yOf(jumpState.goal);
+                const yLand = yOf(landing);
+
+                let html = `
+                    <line x1="${xAxis}" y1="${padY - 18}" x2="${xAxis}" y2="${H - padY + 18}" stroke="#94a3b8" stroke-width="3" />
+                    <polygon points="${xAxis},${padY - 26} ${xAxis - 7},${padY - 14} ${xAxis + 7},${padY - 14}" fill="#94a3b8" />
+                    <polygon points="${xAxis},${H - padY + 26} ${xAxis - 7},${H - padY + 14} ${xAxis + 7},${H - padY + 14}" fill="#94a3b8" />
+                    <text x="${xAxis}" y="${padY - 32}" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="middle">SUBIR (+)</text>
+                    <text x="${xAxis}" y="${H - padY + 40}" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="middle">BAJAR (−)</text>
+                `;
+
+                // Arco lateral derecho en recta vertical
+                if (jumpState.delta !== 0) {
+                    const arcColor = jumpState.delta > 0 ? '#4ade80' : '#fb7185';
+                    const midY = (yStart + yLand) / 2;
+                    const arcRight = xAxis + Math.min(82, 34 + Math.abs(jumpState.delta) * 4.5);
+                    const dirLabel = jumpState.delta > 0
+                        ? `+${jumpState.delta} (subir)`
+                        : `${jumpState.delta} (bajar)`;
+
+                    html += `<path d="M ${xAxis + 10} ${yStart} Q ${arcRight} ${midY} ${xAxis + 10} ${yLand}" fill="none" stroke="${arcColor}" stroke-width="3.5" stroke-dasharray="6,4" />`;
+                    html += `<text x="${arcRight - 14}" y="${midY + 4}" fill="${arcColor}" font-size="12.5" font-weight="bold" text-anchor="start">${dirLabel}</text>`;
+                }
+
+                for (let n = -B; n <= B; n++) {
+                    const cy = yOf(n);
+                    const isZero = n === 0;
+                    const tickW = isZero ? 17 : (n % 5 === 0 ? 12 : 7);
+                    const col = signHex(n);
+                    html += `<line x1="${xAxis - tickW}" y1="${cy}" x2="${xAxis + tickW}" y2="${cy}" stroke="${col}" stroke-width="${isZero ? 3.5 : 2}" />`;
+                    if (B <= 10 || n % 2 === 0 || Math.abs(n) === B) {
+                        html += `<text x="${xAxis - 22}" y="${cy + 4.5}" fill="${col}" font-size="${B > 10 ? 11 : 12.5}" font-weight="bold" text-anchor="end">${n === 0 ? '0' : formatSigned(n)}</text>`;
+                    }
+                }
+
+                // Meta objetivo
+                html += `<circle cx="${xAxis}" cy="${yGoal}" r="13" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3" />`;
+                html += `<text x="${xAxis - 56}" y="${yGoal + 4}" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="end">META (${formatSigned(jumpState.goal)})</text>`;
+
+                // Inicio
+                const startOffset = (jumpState.start === jumpState.goal) ? 18 : 4;
+                html += `<circle cx="${xAxis}" cy="${yStart}" r="7.5" fill="#cbd5e1" stroke="#070d19" stroke-width="2" />`;
+                html += `<text x="${xAxis - 56}" y="${yStart + startOffset}" fill="#cbd5e1" font-size="10.5" font-weight="bold" text-anchor="end">INICIO</text>`;
+
+                // Posición actual
+                html += `<circle cx="${xAxis}" cy="${yLand}" r="9.5" fill="#fbbf24" stroke="#070d19" stroke-width="2.5" />`;
+
+                svg.innerHTML = html;
+            } else {
+                box.classList.remove('is-vertical');
+                svg.classList.remove('vertical-svg');
+                const W = 920, H = 215;
+                svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+                svg.setAttribute('width', W);
+                svg.setAttribute('height', H);
+
+                const padX = 52, yAxis = 132;
+                const step = (W - padX * 2) / (B * 2);
+                const xOf = (n) => padX + (n + B) * step;
+
+                const xStart = xOf(jumpState.start);
+                const xGoal = xOf(jumpState.goal);
+                const xLand = xOf(landing);
+
+                let html = `
+                    <line x1="${padX - 16}" y1="${yAxis}" x2="${W - padX + 16}" y2="${yAxis}" stroke="#94a3b8" stroke-width="3" />
+                    <polygon points="${W - padX + 24},${yAxis} ${W - padX + 12},${yAxis - 7} ${W - padX + 12},${yAxis + 7}" fill="#94a3b8" />
+                    <polygon points="${padX - 24},${yAxis} ${padX - 12},${yAxis - 7} ${padX - 12},${yAxis + 7}" fill="#94a3b8" />
+                    <text x="${W - padX + 14}" y="${yAxis - 14}" fill="#4ade80" font-size="11" font-weight="bold" text-anchor="end">DERECHA (+)</text>
+                    <text x="${padX - 14}" y="${yAxis - 14}" fill="#fb7185" font-size="11" font-weight="bold" text-anchor="start">(−) IZQUIERDA</text>
+                `;
+
+                if (jumpState.delta !== 0) {
+                    const arcColor = jumpState.delta > 0 ? '#4ade80' : '#fb7185';
+                    const midX = (xStart + xLand) / 2;
+                    const arcTop = yAxis - Math.min(76, 28 + Math.abs(jumpState.delta) * 4.2);
+                    const dirLabel = jumpState.delta > 0
+                        ? `Sumar +${jumpState.delta} (derecha)`
+                        : `Restar ${jumpState.delta} (izquierda)`;
+
+                    html += `<path d="M ${xStart} ${yAxis - 9} Q ${midX} ${arcTop} ${xLand} ${yAxis - 9}" fill="none" stroke="${arcColor}" stroke-width="3.5" stroke-dasharray="6,4" />`;
+                    html += `<text x="${midX}" y="${arcTop - 9}" fill="${arcColor}" font-size="13" font-weight="bold" text-anchor="middle">${dirLabel}</text>`;
+                }
+
+                for (let n = -B; n <= B; n++) {
+                    const cx = xOf(n);
+                    const isZero = n === 0;
+                    const tickH = isZero ? 16 : (n % 5 === 0 ? 11 : 7);
+                    const col = signHex(n);
+                    html += `<line x1="${cx}" y1="${yAxis - tickH}" x2="${cx}" y2="${yAxis + tickH}" stroke="${col}" stroke-width="${isZero ? 3.5 : 2}" />`;
+                    if (B <= 10 || n % 2 === 0 || Math.abs(n) === B) {
+                        html += `<text x="${cx}" y="${yAxis + 31}" fill="${col}" font-size="${B > 10 ? 11 : 12.5}" font-weight="bold" text-anchor="middle">${n === 0 ? '0' : formatSigned(n)}</text>`;
+                    }
+                }
+
+                html += `<circle cx="${xGoal}" cy="${yAxis}" r="13" fill="rgba(56,189,248,0.16)" stroke="#38bdf8" stroke-width="3" />`;
+                html += `<text x="${xGoal}" y="${yAxis + 52}" fill="#38bdf8" font-size="11.5" font-weight="bold" text-anchor="middle">META (${formatSigned(jumpState.goal)})</text>`;
+
+                html += `<circle cx="${xStart}" cy="${yAxis}" r="7.5" fill="#cbd5e1" stroke="#070d19" stroke-width="2" />`;
+                html += `<text x="${xStart}" y="${yAxis + 66}" fill="#cbd5e1" font-size="10.5" font-weight="bold" text-anchor="middle">INICIO</text>`;
+
+                html += `<circle cx="${xLand}" cy="${yAxis}" r="9.5" fill="#fbbf24" stroke="#070d19" stroke-width="2.5" />`;
+
+                svg.innerHTML = html;
+            }
+
+            // Actualizar banner de ecuación
+            const eqStart = document.getElementById('jump-eq-start');
+            eqStart.textContent = formatSigned(jumpState.start);
+            eqStart.className = `eq-box ${signToneClass(jumpState.start)}`;
+
+            const eqSign = document.getElementById('jump-eq-sign');
+            eqSign.textContent = jumpState.delta < 0 ? '−' : '+';
+            eqSign.style.color = jumpState.delta < 0 ? '#fb7185' : '#4ade80';
+
+            const eqDelta = document.getElementById('jump-eq-delta');
+            eqDelta.textContent = `${Math.abs(jumpState.delta)}`;
+            eqDelta.className = `eq-box ${signToneClass(jumpState.delta)}`;
+
+            const eqLand = document.getElementById('jump-eq-landing');
+            eqLand.textContent = formatSigned(landing);
+            eqLand.className = `eq-box ${landing === jumpState.goal ? 'is-pos' : signToneClass(landing)}`;
+
+            const deltaEl = document.getElementById('jump-delta-val');
+            deltaEl.textContent = formatSigned(jumpState.delta);
+            deltaEl.style.color = signHex(jumpState.delta);
+        }
+
+        function jump_check() {
+            const expectedDelta = jumpState.goal - jumpState.start;
+            const landing = jumpState.start + jumpState.delta;
+            const fb = document.getElementById('jump-feedback');
+            const opStr = expectedDelta >= 0 ? `+${expectedDelta}` : `${expectedDelta}`;
+
+            if (jumpState.delta === expectedDelta) {
+                addScore(15);
+                setCheckButtonState('jump-check-btn', 'success');
+                fb.className = 'feedback-box success';
+                fb.textContent = `¡Excelente salto! ${formatSigned(jumpState.start)} (${opStr}) = ${formatSigned(jumpState.goal)}.`;
+                setTimeout(jump_newRound, 1150);
+            } else {
+                resetStreak();
+                setCheckButtonState('jump-check-btn', 'retry');
+                fb.className = 'feedback-box error';
+                fb.textContent = `Con ${formatSigned(jumpState.delta)} caes en ${formatSigned(landing)}, pero la meta es ${formatSigned(jumpState.goal)}.`;
+            }
+        }
+
+        /* =========================================================================
+           5. EJE DE COORDENADAS CARTESIANAS
+           ========================================================================= */
+        const planeState = { bound: 5, tx: 2, ty: -3, px: null, py: null };
+
+        function plane_setBound(b, btn) {
+            planeState.bound = b;
+            document.querySelectorAll('#view-plane .mode-btn').forEach(el => el.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            planeState.px = null;
+            planeState.py = null;
+            document.getElementById('plane-picked').textContent = 'Ninguno';
+            plane_render();
+            plane_newPoint();
+        }
+
+        function plane_describe(x, y) {
+            if (x === 0 && y === 0) return 'Origen: (0, 0)';
+            if (x === 0) return 'Sobre el eje vertical Y';
+            if (y === 0) return 'Sobre el eje horizontal X';
+            if (x > 0 && y > 0) return 'Cuadrante I (+, +)';
+            if (x < 0 && y > 0) return 'Cuadrante II (−, +)';
+            if (x < 0 && y < 0) return 'Cuadrante III (−, −)';
+            return 'Cuadrante IV (+, −)';
+        }
+
+        function plane_newPoint() {
+            setCheckButtonState('plane-check-btn', 'ready');
+            let x = randInt(-planeState.bound, planeState.bound);
+            let y = randInt(-planeState.bound, planeState.bound);
+            if (x === planeState.tx && y === planeState.ty) x = (x === 0) ? 2 : -x;
+            planeState.tx = x;
+            planeState.ty = y;
+
+            document.getElementById('plane-target').textContent = `(${formatSigned(x)}, ${formatSigned(y)})`;
+            document.getElementById('plane-quadrant').textContent = plane_describe(x, y);
+
+            const fb = document.getElementById('plane-feedback');
+            fb.className = 'feedback-box';
+            fb.textContent = `Ubica x = ${formatSigned(x)} en horizontal y y = ${formatSigned(y)} en vertical.`;
+        }
+
+        function plane_render() {
+            const svg = document.getElementById('plane-svg');
+            const B = planeState.bound;
+            const W = 560, H = 560;
+            const pad = 42;
+            const step = (W - pad * 2) / (B * 2);
+            const cx0 = W / 2;
+            const cy0 = H / 2;
+
+            const toX = (x) => cx0 + x * step;
+            const toY = (y) => cy0 - y * step;
+
+            let html = '';
+
+            for (let i = -B; i <= B; i++) {
+                const gx = toX(i);
+                const gy = toY(i);
+                const isAxis = i === 0;
+                html += `<line x1="${gx}" y1="${pad}" x2="${gx}" y2="${H - pad}" stroke="${isAxis ? '#38bdf8' : 'rgba(148,163,184,0.16)'}" stroke-width="${isAxis ? 2.5 : 1}" />`;
+                html += `<line x1="${pad}" y1="${gy}" x2="${W - pad}" y2="${gy}" stroke="${isAxis ? '#38bdf8' : 'rgba(148,163,184,0.16)'}" stroke-width="${isAxis ? 2.5 : 1}" />`;
+
+                if (i !== 0) {
+                    html += `<text x="${gx}" y="${cy0 + 16}" fill="#94a3b8" font-size="11" text-anchor="middle">${formatSigned(i)}</text>`;
+                    html += `<text x="${cx0 - 12}" y="${gy + 4}" fill="#94a3b8" font-size="11" text-anchor="end">${formatSigned(i)}</text>`;
+                }
+            }
+
+            html += `<text x="${W - pad + 10}" y="${cy0 + 4}" fill="#38bdf8" font-size="14" font-weight="bold">X</text>`;
+            html += `<text x="${cx0 - 4}" y="${pad - 10}" fill="#38bdf8" font-size="14" font-weight="bold">Y</text>`;
+
+            for (let x = -B; x <= B; x++) {
+                for (let y = -B; y <= B; y++) {
+                    html += `<circle cx="${toX(x)}" cy="${toY(y)}" r="${Math.max(14, Math.min(18, step * 0.48))}" fill="transparent" style="cursor:pointer" onclick="plane_select(${x}, ${y})" />`;
+                }
+            }
+
+            if (planeState.px !== null && planeState.py !== null) {
+                const sx = toX(planeState.px);
+                const sy = toY(planeState.py);
+                html += `<line x1="${sx}" y1="${cy0}" x2="${sx}" y2="${sy}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3" />`;
+                html += `<line x1="${cx0}" y1="${sy}" x2="${sx}" y2="${sy}" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4,3" />`;
+                html += `<circle cx="${sx}" cy="${sy}" r="7.5" fill="#fbbf24" stroke="#070d19" stroke-width="2.5" />`;
+            }
+
+            svg.innerHTML = html;
+        }
+
+        function plane_select(x, y) {
+            setCheckButtonState('plane-check-btn', 'ready');
+            planeState.px = x;
+            planeState.py = y;
+            document.getElementById('plane-picked').textContent = `(${formatSigned(x)}, ${formatSigned(y)})`;
+            plane_render();
+        }
+
+        function plane_check() {
+            const fb = document.getElementById('plane-feedback');
+            if (planeState.px === null || planeState.py === null) {
+                setCheckButtonState('plane-check-btn', 'retry');
+                fb.className = 'feedback-box warn';
+                fb.textContent = 'Primero haz clic o toca un punto del plano cartesiano.';
+                return;
+            }
+            if (planeState.px === planeState.tx && planeState.py === planeState.ty) {
+                addScore(15);
+                setCheckButtonState('plane-check-btn', 'success');
+                fb.className = 'feedback-box success';
+                fb.textContent = `¡Perfecto! Punto (${formatSigned(planeState.tx)}, ${formatSigned(planeState.ty)}) localizado.`;
+                setTimeout(plane_newPoint, 1050);
+            } else {
+                resetStreak();
+                setCheckButtonState('plane-check-btn', 'retry');
+                fb.className = 'feedback-box error';
+                fb.textContent = `Marcaste (${formatSigned(planeState.px)}, ${formatSigned(planeState.py)}). Comprueba primero X y luego Y.`;
+            }
+        }
+
+        /* =========================================================================
+           6. SUMAS Y RESTAS DE NÚMEROS ENTEROS (4 NIVELES)
+           ========================================================================= */
+        const opsState = {
+            level: 1,
+            expr: '',
+            story: '',
+            answer: 0,
+            hint: '',
+            explanation: '',
+            inputStr: '',
+            hintVisible: false
+        };
+
+        function ops_setLevel(lvl, btn) {
+            opsState.level = lvl;
+            document.querySelectorAll('#view-ops .mode-btn').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            ops_next();
+        }
+
+        function ops_next() {
+            setCheckButtonState('ops-check-btn', 'ready');
+            opsState.inputStr = '';
+            opsState.hintVisible = false;
+            document.getElementById('ops-hint-box').style.display = 'none';
+
+            const lvl = opsState.level;
+            let expr = '', story = '', answer = 0, hint = '', explanation = '';
+
+            if (lvl === 1) {
+                // Nivel 1: Sumas y restas directas sin paréntesis dobles (-10 a +10)
+                let a = randInt(-10, 10);
+                let b = randInt(1, 10);
+                const isAdd = Math.random() < 0.5;
+                if (a === 0) a = randInt(1, 9) * (Math.random() < 0.5 ? -1 : 1);
+
+                if (isAdd) {
+                    answer = a + b;
+                    expr = `${a} + ${b} =`;
+                    hint = `Empieza en ${a} y avanza ${b} posiciones hacia la derecha (+).`;
+                    explanation = `${a} + ${b} = ${formatSigned(answer)} (avanzamos ${b} unidades desde ${a}).`;
+                } else {
+                    answer = a - b;
+                    expr = `${a} − ${b} =`;
+                    hint = `Empieza en ${a} y retrocede ${b} posiciones hacia la izquierda (−).`;
+                    explanation = `${a} − ${b} = ${formatSigned(answer)} (retrocedemos ${b} unidades desde ${a}).`;
+                }
+            } else if (lvl === 2) {
+                // Nivel 2: Con paréntesis (-15 a +15)
+                let a = randInt(-15, 15);
+                let b = randInt(-15, 15);
+                if (b === 0) b = -4;
+                const op = Math.random() < 0.5 ? '+' : '-';
+
+                if (op === '+') {
+                    answer = a + b;
+                    expr = `(${formatSigned(a)}) + (${formatSigned(b)}) =`;
+                    if (b < 0) {
+                        hint = `Regla de signos: + (${formatSigned(b)}) equivale a restar ${Math.abs(b)} → ${formatSigned(a)} − ${Math.abs(b)}.`;
+                        explanation = `(${formatSigned(a)}) + (${formatSigned(b)}) = ${formatSigned(a)} − ${Math.abs(b)} = ${formatSigned(answer)}.`;
+                    } else {
+                        hint = `Regla de signos: + (${formatSigned(b)}) equivale a sumar ${b} → ${formatSigned(a)} + ${b}.`;
+                        explanation = `(${formatSigned(a)}) + (${formatSigned(b)}) = ${formatSigned(a)} + ${b} = ${formatSigned(answer)}.`;
+                    }
+                } else {
+                    answer = a - b;
+                    expr = `(${formatSigned(a)}) − (${formatSigned(b)}) =`;
+                    if (b < 0) {
+                        hint = `Regla de signos: restar un negativo − (${formatSigned(b)}) se convierte en sumar +${Math.abs(b)} → ${formatSigned(a)} + ${Math.abs(b)}.`;
+                        explanation = `(${formatSigned(a)}) − (${formatSigned(b)}) = ${formatSigned(a)} + ${Math.abs(b)} = ${formatSigned(answer)}.`;
+                    } else {
+                        hint = `Regla de signos: − (${formatSigned(b)}) equivale a restar ${b} → ${formatSigned(a)} − ${b}.`;
+                        explanation = `(${formatSigned(a)}) − (${formatSigned(b)}) = ${formatSigned(a)} − ${b} = ${formatSigned(answer)}.`;
+                    }
+                }
+            } else if (lvl === 3) {
+                // Nivel 3: Operaciones combinadas de 3 enteros con paréntesis
+                const a = randInt(-10, 10);
+                let b = randInt(-10, 10);
+                let c = randInt(-10, 10);
+                if (b === 0) b = 3;
+                if (c === 0) c = -5;
+                const op1 = Math.random() < 0.5 ? '+' : '-';
+                const op2 = Math.random() < 0.5 ? '+' : '-';
+
+                const step1 = op1 === '+' ? (a + b) : (a - b);
+                answer = op2 === '+' ? (step1 + c) : (step1 - c);
+
+                const sym1 = op1 === '+' ? '+' : '−';
+                const sym2 = op2 === '+' ? '+' : '−';
+                expr = `(${formatSigned(a)}) ${sym1} (${formatSigned(b)}) ${sym2} (${formatSigned(c)}) =`;
+
+                const s1Text = `${formatSigned(a)} ${b >= 0 ? (op1 === '+' ? '+' : '−') : (op1 === '+' ? '−' : '+')} ${Math.abs(b)}`;
+                const s2Part = `${c >= 0 ? (op2 === '+' ? '+' : '−') : (op2 === '+' ? '−' : '+')} ${Math.abs(c)}`;
+                hint = `Paso 1: quita paréntesis → ${s1Text} ${s2Part}. Resuelve de izquierda a derecha.`;
+                explanation = `Primero (${formatSigned(a)}) ${sym1} (${formatSigned(b)}) = ${formatSigned(step1)}, y luego ${formatSigned(step1)} ${sym2} (${formatSigned(c)}) = ${formatSigned(answer)}.`;
+            } else {
+                // Nivel 4: Problemas reales contextualizados
+                const scenarios = [
+                    () => {
+                        const t0 = randInt(-8, 6);
+                        const diff = randInt(4, 12);
+                        const rises = Math.random() < 0.5;
+                        if (rises) {
+                            answer = t0 + diff;
+                            story = `🌡️ Un termómetro marca ${formatSigned(t0)} °C al amanecer y durante la mañana la temperatura sube ${diff} °C. ¿Qué temperatura marca ahora?`;
+                            expr = `${formatSigned(t0)} + ${diff} =`;
+                            hint = `Subir ${diff} °C significa sumar +${diff} a la temperatura inicial (${formatSigned(t0)}).`;
+                            explanation = `${formatSigned(t0)} °C + ${diff} °C = ${formatSigned(answer)} °C.`;
+                        } else {
+                            answer = t0 - diff;
+                            story = `🌡️ La temperatura es de ${formatSigned(t0)} °C y por la noche baja ${diff} °C. ¿Cuál es la nueva temperatura?`;
+                            expr = `${formatSigned(t0)} − ${diff} =`;
+                            hint = `Bajar ${diff} °C significa restar ${diff} a la temperatura inicial (${formatSigned(t0)}).`;
+                            explanation = `${formatSigned(t0)} °C − ${diff} °C = ${formatSigned(answer)} °C.`;
+                        }
+                    },
+                    () => {
+                        const floor0 = randInt(-3, 5);
+                        const move = randInt(3, 8);
+                        const up = floor0 < 0 || Math.random() < 0.45;
+                        if (up) {
+                            answer = floor0 + move;
+                            const label0 = floor0 < 0 ? `el sótano ${floor0}` : (floor0 === 0 ? 'la planta 0' : `la planta +${floor0}`);
+                            story = `🛗 Un ascensor está en ${label0} y sube ${move} plantas. ¿En qué planta se detiene?`;
+                            expr = `${formatSigned(floor0)} + ${move} =`;
+                            hint = `Subir ${move} plantas es sumar +${move} desde ${formatSigned(floor0)}.`;
+                            explanation = `${formatSigned(floor0)} + ${move} = ${formatSigned(answer)}.`;
+                        } else {
+                            answer = floor0 - move;
+                            story = `🛗 Un ascensor parte de la planta +${floor0} y baja ${move} plantas hacia los sótanos. ¿A qué nivel llega?`;
+                            expr = `+${floor0} − ${move} =`;
+                            hint = `Bajar ${move} plantas desde +${floor0} es restar ${move}.`;
+                            explanation = `+${floor0} − ${move} = ${formatSigned(answer)}.`;
+                        }
+                    },
+                    () => {
+                        const depth0 = randInt(-35, -8);
+                        const change = randInt(6, 20);
+                        const ascends = Math.random() < 0.5;
+                        if (ascends) {
+                            answer = depth0 + change;
+                            story = `🤿 Un submarino navega a ${depth0} m de profundidad y asciende ${change} m hacia la superficie. ¿A qué cota se encuentra ahora?`;
+                            expr = `${depth0} + ${change} =`;
+                            hint = `Ascender ${change} m acerca el submarino al 0 (se suma +${change}).`;
+                            explanation = `${depth0} + ${change} = ${formatSigned(answer)} m.`;
+                        } else {
+                            answer = depth0 - change;
+                            story = `🤿 Un submarino está a ${depth0} m de profundidad y desciende ${change} m más. ¿Cuál es su nueva profundidad?`;
+                            expr = `${depth0} − ${change} =`;
+                            hint = `Descender ${change} m aleja más del 0 hacia abajo (se resta ${change}).`;
+                            explanation = `${depth0} − ${change} = ${formatSigned(answer)} m.`;
+                        }
+                    },
+                    () => {
+                        const bal0 = randInt(-20, 15);
+                        const amount = randInt(10, 30);
+                        const deposit = Math.random() < 0.5;
+                        if (deposit) {
+                            answer = bal0 + amount;
+                            story = `💳 El saldo de una tarjeta es de ${formatSigned(bal0)} € y se realiza un ingreso de +${amount} €. ¿Cuál es el saldo final?`;
+                            expr = `${formatSigned(bal0)} + ${amount} =`;
+                            hint = `Ingresar dinero suma +${amount} € al saldo actual (${formatSigned(bal0)} €).`;
+                            explanation = `${formatSigned(bal0)} + ${amount} = ${formatSigned(answer)} €.`;
+                        } else {
+                            answer = bal0 - amount;
+                            story = `💳 Tienes un saldo de ${formatSigned(bal0)} € y te cobran un recibo de ${amount} €. ¿Qué saldo queda en la cuenta?`;
+                            expr = `${formatSigned(bal0)} − ${amount} =`;
+                            hint = `Un cargo de ${amount} € resta ${amount} al saldo (${formatSigned(bal0)}).`;
+                            explanation = `${formatSigned(bal0)} − ${amount} = ${formatSigned(answer)} €.`;
+                        }
+                    }
+                ];
+                scenarios[randInt(0, scenarios.length - 1)]();
+            }
+
+            opsState.expr = expr;
+            opsState.story = story;
+            opsState.answer = answer;
+            opsState.hint = hint;
+            opsState.explanation = explanation;
+
+            const storyEl = document.getElementById('ops-story');
+            if (story) {
+                storyEl.textContent = story;
+                storyEl.style.display = 'block';
+            } else {
+                storyEl.style.display = 'none';
+            }
+
+            document.getElementById('ops-expr').textContent = expr;
+            ops_renderInput();
+
+            const fb = document.getElementById('ops-feedback');
+            fb.className = 'feedback-box';
+            fb.textContent = 'Escribe el resultado con el teclado y pulsa Comprobar resultado.';
+        }
+
+        function ops_renderInput() {
+            const disp = document.getElementById('ops-input-display');
+            if (!opsState.inputStr) {
+                disp.textContent = '?';
+                disp.style.color = 'var(--brand-amber)';
+                disp.style.borderColor = 'var(--brand-sky)';
+            } else {
+                disp.textContent = opsState.inputStr;
+                if (opsState.inputStr.startsWith('-')) {
+                    disp.style.color = 'var(--neg-fg)';
+                    disp.style.borderColor = 'var(--neg-border)';
+                } else if (opsState.inputStr === '0' || opsState.inputStr === '+0') {
+                    disp.style.color = 'var(--zero-fg)';
+                    disp.style.borderColor = 'var(--zero-border)';
+                } else {
+                    disp.style.color = 'var(--pos-fg)';
+                    disp.style.borderColor = 'var(--pos-border)';
+                }
+            }
+        }
+
+        function ops_pressDigit(d) {
+            setCheckButtonState('ops-check-btn', 'ready');
+            // Limitar longitud razonable (signo + hasta 3 cifras)
+            const digitsOnly = opsState.inputStr.replace(/^[+-]/, '');
+            if (digitsOnly.length >= 3) return;
+            if (digitsOnly === '0') {
+                const sign = opsState.inputStr.startsWith('-') ? '-' : (opsState.inputStr.startsWith('+') ? '+' : '');
+                opsState.inputStr = sign + d;
+            } else {
+                opsState.inputStr += d;
+            }
+            ops_renderInput();
+        }
+
+        function ops_setSign(sign) {
+            setCheckButtonState('ops-check-btn', 'ready');
+            const body = opsState.inputStr.replace(/^[+-]/, '');
+            if (opsState.inputStr.startsWith(sign)) {
+                opsState.inputStr = body;
+            } else {
+                opsState.inputStr = sign + body;
+            }
+            ops_renderInput();
+        }
+
+        function ops_backspace() {
+            setCheckButtonState('ops-check-btn', 'ready');
+            if (!opsState.inputStr) return;
+            opsState.inputStr = opsState.inputStr.slice(0, -1);
+            ops_renderInput();
+        }
+
+        function ops_clearInput() {
+            setCheckButtonState('ops-check-btn', 'ready');
+            opsState.inputStr = '';
+            ops_renderInput();
+        }
+
+        function ops_toggleHint() {
+            const box = document.getElementById('ops-hint-box');
+            opsState.hintVisible = !opsState.hintVisible;
+            if (opsState.hintVisible) {
+                box.textContent = `💡 Pista: ${opsState.hint}`;
+                box.style.display = 'block';
+            } else {
+                box.style.display = 'none';
+            }
+        }
+
+        function ops_check() {
+            const fb = document.getElementById('ops-feedback');
+            const raw = opsState.inputStr;
+
+            if (!raw || raw === '+' || raw === '-') {
+                setCheckButtonState('ops-check-btn', 'retry');
+                fb.className = 'feedback-box warn';
+                fb.textContent = 'Introduce un número entero antes de comprobar.';
+                return;
+            }
+
+            const userVal = parseInt(raw, 10);
+            if (!Number.isFinite(userVal)) {
+                setCheckButtonState('ops-check-btn', 'retry');
+                fb.className = 'feedback-box warn';
+                fb.textContent = 'Formato numérico no válido.';
+                return;
+            }
+
+            if (userVal === opsState.answer) {
+                const pts = opsState.level === 1 ? 12 : (opsState.level === 2 ? 15 : 20);
+                addScore(pts);
+                setCheckButtonState('ops-check-btn', 'success');
+                fb.className = 'feedback-box success';
+                fb.textContent = `¡Correcto! ${opsState.explanation}`;
+                setTimeout(ops_next, 1300);
+            } else {
+                resetStreak();
+                setCheckButtonState('ops-check-btn', 'retry');
+                fb.className = 'feedback-box error';
+                fb.textContent = `Pusiste ${formatSigned(userVal)}, pero el resultado correcto es ${formatSigned(opsState.answer)}. ${opsState.explanation}`;
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            loadSavedStats();
+            renderHud();
+            showView('view-main-menu');
+        });
+    </script>
+</body>
+</html>
