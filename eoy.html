@@ -463,7 +463,6 @@
             color: #22c55e;
             font-size: clamp(1rem, 3.5vw, 1.2rem);
         }
-        /* -------------------------------------------------------- */
 
         .podium-container {
             display: flex;
@@ -544,6 +543,10 @@
                     <h3>🫙 Llenar la Jarra</h3>
                     <p>Cooperativo. La clase suma gotas para llenar el gran recipiente antes de que expire el tiempo.</p>
                 </div>
+                <div class="minigame-card" id="game-jar_teams" onclick="selectMinigame('jar_teams')">
+                    <h3>🫙⚡ Jarra por Equipos</h3>
+                    <p>Duelo por equipos (Rojo vs Azul). Dos jarras se llenan a la vez con cada acierto.</p>
+                </div>
                 <div class="minigame-card" id="game-marathon" onclick="selectMinigame('marathon')">
                     <h3>🏃 Modo Maratón</h3>
                     <p>Resistencia individual. Clasificación en tiempo real basada en aciertos limpios.</p>
@@ -582,9 +585,8 @@
                 </select>
             </div>
 
-            <!-- Nuevo selector de aciertos por alumno para la Jarra -->
-            <div class="form-group" id="jar-target-group" style="margin-top: 15px;">
-                <label>🫙 Aciertos requeridos por alumno (Modo Jarra):</label>
+            <div class="form-group" id="jar-target-group" style="display:none; margin-top: 15px;">
+                <label id="jar-target-label">🫙 Aciertos requeridos por alumno (Modo Jarra):</label>
                 <select id="select-jar-target">
                     <option value="10">🎯 10 Aciertos por alumno</option>
                     <option value="15">🎯 15 Aciertos por alumno</option>
@@ -630,7 +632,6 @@
                 <input type="number" id="input-pin" placeholder="PIN de 6 dígitos" style="text-align: center; font-size: 1.6rem; letter-spacing: 4px;">
             </div>
             
-            <!-- Selector de equipo oculto porque se asigna automáticamente de forma alterna -->
             <div class="form-group" id="team-selector-group" style="display:none;">
                 <label>Elige tu Equipo:</label>
                 <select id="input-team">
@@ -686,9 +687,7 @@
             <h1>🏆 RESULTADOS FINALES</h1>
             <p id="winner-subtitle" class="subtitle" style="font-size: 1.25rem; color: white;"></p>
             
-            <div class="podium-container" id="podium-display">
-                <!-- Se genera dinámicamente por JS ordenado estrictamente -->
-            </div>
+            <div class="podium-container" id="podium-display"></div>
 
             <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 15px;">
                 <button class="btn btn-pdf" onclick="downloadPDFReport()">📄 DESCARGAR INFORME EN PDF</button>
@@ -719,7 +718,7 @@
         let opType = "sum_facil";
         let selectedTable = "all";
         let gameTime = 60;
-        let jarTargetPerUser = 20; // Nueva variable global para la jarra
+        let jarTargetPerUser = 20;
         let timerInterval = null;
         
         let peer = null;
@@ -731,9 +730,17 @@
         let myTeam = "red";
 
         // Variables específicas de los minijuegos
-        let ropePosition = 0; // Posición de la cuerda (-105 a +105)
-        let jarWaterLevel = 0; 
-        let dynamicJarTarget = 20; 
+        let ropePosition = 0;
+        let jarWaterLevel = 0;
+        let redJarLevel = 0;
+        let blueJarLevel = 0;
+        let dynamicJarTarget = 20;
+
+        const TEAM_GAMES = new Set(['rope', 'jar_teams']);
+
+        function isTeamGame(type = selectedMinigame) {
+            return TEAM_GAMES.has(type);
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
@@ -743,7 +750,6 @@
                 document.getElementById('input-pin').value = pinParam;
             }
 
-            // Teclado físico
             window.addEventListener('keydown', (e) => {
                 const screenCtrl = document.getElementById('screen-controller');
                 if(screenCtrl && screenCtrl.classList.contains('active')) {
@@ -765,13 +771,17 @@
             document.querySelectorAll('.minigame-card').forEach(c => c.classList.remove('selected'));
             document.getElementById('game-' + type).classList.add('selected');
 
-            // Mostrar u ocultar el selector de aciertos de la jarra según corresponda
             const jarTargetGroup = document.getElementById('jar-target-group');
+            const jarTargetLabel = document.getElementById('jar-target-label');
             if(jarTargetGroup) {
-                jarTargetGroup.style.display = (type === 'jar') ? 'block' : 'none';
+                jarTargetGroup.style.display = (type === 'jar' || type === 'jar_teams') ? 'block' : 'none';
+            }
+            if(jarTargetLabel) {
+                jarTargetLabel.innerText = (type === 'jar_teams')
+                    ? '🫙⚡ Aciertos requeridos por equipo (Jarra por Equipos):'
+                    : '🫙 Aciertos requeridos por alumno (Modo Jarra):';
             }
 
-            // Mantener oculto el selector manual ya que los equipos se asignan de forma automática y alternativa
             const teamGroup = document.getElementById('team-selector-group');
             teamGroup.style.display = 'none';
         }
@@ -897,12 +907,10 @@
             if(data.type === 'CONNECT') {
                 let assignedTeam = "red";
 
-                // ASIGNACIÓN AUTOMÁTICA Y ALTERNA PARA LA CUERDA (MÚLTIPLES JUGADORES)
-                if(selectedMinigame === 'rope') {
+                if(isTeamGame(selectedMinigame)) {
                     const currentPlayers = Object.values(players);
                     const redCount = currentPlayers.filter(p => p.team === 'red').length;
                     const blueCount = currentPlayers.filter(p => p.team === 'blue').length;
-                    // Se asigna al bando que tenga menos o igual jugadores para mantener el equilibrio
                     assignedTeam = (redCount <= blueCount) ? 'red' : 'blue';
                 } else {
                     assignedTeam = data.team || "red";
@@ -950,7 +958,7 @@
                 const p = players[k];
                 const chip = document.createElement('div');
                 
-                if(selectedMinigame === 'rope') {
+                if(isTeamGame(selectedMinigame)) {
                     chip.className = `player-chip ${p.team}`;
                     let teamIcon = p.team === 'red' ? '🔴 Rojo' : '🔵 Azul';
                     chip.innerText = `👤 ${p.name} (${teamIcon})`;
@@ -1026,7 +1034,7 @@
             document.getElementById('controller-name-title').innerText = myName;
             const card = document.getElementById('controller-card');
             
-            if(selectedMinigame === 'rope') {
+            if(isTeamGame(selectedMinigame)) {
                 card.className = 'controller-card ' + myTeam;
             } else {
                 card.className = 'controller-card';
@@ -1050,13 +1058,20 @@
         /* --- LÓGICA Y CÁLCULO DE META PARA LA JARRA --- */
         function recalculateJarTarget() {
             const numPlayers = Math.max(Object.keys(players).length, 1);
-            dynamicJarTarget = numPlayers * jarTargetPerUser;
+            if(selectedMinigame === 'jar_teams') {
+                const perTeamPlayers = Math.max(Math.ceil(numPlayers / 2), 1);
+                dynamicJarTarget = perTeamPlayers * jarTargetPerUser;
+            } else {
+                dynamicJarTarget = numPlayers * jarTargetPerUser;
+            }
         }
 
         function startGame() {
             showScreen('screen-board');
             ropePosition = 0;
             jarWaterLevel = 0;
+            redJarLevel = 0;
+            blueJarLevel = 0;
 
             recalculateJarTarget();
 
@@ -1064,6 +1079,7 @@
                 rope: '🪢 LA CUERDA (EQUIPOS MULTIJUGADOR)',
                 birds: '🐦 CARRERA DE AVES',
                 jar: '🫙 LLENAR LA JARRA (COOPERATIVO)',
+                jar_teams: '🫙⚡ LLENAR LA JARRA POR EQUIPOS (ROJO VS AZUL)',
                 marathon: '🏃 MODO MARATÓN'
             };
             document.getElementById('board-game-title').innerText = minigameTitles[selectedMinigame];
@@ -1151,10 +1167,13 @@
 
                 if(selectedMinigame === 'rope') {
                     ropePosition += (p.team === 'red') ? -10.5 : 10.5;
-                    //if(ropePosition <= -105 || ropePosition >= 105) endGame();
                 } else if(selectedMinigame === 'jar') {
                     jarWaterLevel += 1;
                     if(jarWaterLevel >= dynamicJarTarget) endGame();
+                } else if(selectedMinigame === 'jar_teams') {
+                    if(p.team === 'red') redJarLevel += 1;
+                    else blueJarLevel += 1;
+                    if(redJarLevel >= dynamicJarTarget || blueJarLevel >= dynamicJarTarget) endGame();
                 }
 
                 p.currentOp = generateOp(opType);
@@ -1222,10 +1241,10 @@
             if(selectedMinigame === 'rope') drawRopeMinigame(ctx, w, h);
             else if(selectedMinigame === 'birds') drawBirdsMinigame(ctx, w, h);
             else if(selectedMinigame === 'jar') drawJarMinigame(ctx, w, h);
+            else if(selectedMinigame === 'jar_teams') drawJarTeamsMinigame(ctx, w, h);
             else if(selectedMinigame === 'marathon') drawMarathonMinigame(ctx, w, h);
         }
 
-        /* ESCENA DE LA CUERDA DIBUJADA */
         function drawRopeMinigame(ctx, w, h) {
             ctx.fillStyle = "rgba(255, 63, 52, 0.25)";
             ctx.fillRect(0, 0, 90, h);
@@ -1306,7 +1325,6 @@
             }
         }
 
-        /* CARRERA DE AVES (MÁXIMO 8 PRIMEROS) */
         function drawBirdsMinigame(ctx, w, h) {
             let skyGradient = ctx.createLinearGradient(0, 0, 0, h);
             skyGradient.addColorStop(0, "#0c102b");
@@ -1353,7 +1371,6 @@
             });
         }
 
-        /* LLENAR LA JARRA */
         function drawJarMinigame(ctx, w, h) {
             ctx.fillStyle = "#0a0e1a";
             ctx.fillRect(0, 0, w, h);
@@ -1365,7 +1382,7 @@
             ctx.lineWidth = 7;
             ctx.strokeRect(jarX, jarY, jarW, jarH);
 
-            const fillH = Math.min(1, jarWaterLevel / dynamicJarTarget) * jarH;
+            const fillH = Math.min(1, jarWaterLevel / Math.max(dynamicJarTarget, 1)) * jarH;
             
             let waterGradient = ctx.createLinearGradient(0, jarY + jarH - fillH, 0, jarY + jarH);
             waterGradient.addColorStop(0, "#00d2ff");
@@ -1384,7 +1401,50 @@
             ctx.fillText(`(Meta fija seleccionada: ${jarTargetPerUser} aciertos / alumno)`, w / 2, 75);
         }
 
-        /* MODO MARATÓN */
+        function drawJarTeamsMinigame(ctx, w, h) {
+            ctx.fillStyle = "#0a0e1a";
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = "#f9d423";
+            ctx.font = "900 22px var(--font-family)";
+            ctx.textAlign = "center";
+            ctx.fillText(`🫙⚡ JARRA POR EQUIPOS · META: ${dynamicJarTarget} ACIERTOS`, w / 2, 38);
+
+            const jarW = 150, jarH = 230, jarY = 95;
+            const safeTarget = Math.max(dynamicJarTarget, 1);
+
+            const drawTeamJar = (centerX, level, colorTop, colorBottom, title, borderColor) => {
+                const jarX = centerX - jarW / 2;
+                const fillH = Math.min(1, level / safeTarget) * jarH;
+
+                ctx.fillStyle = borderColor;
+                ctx.font = "900 19px var(--font-family)";
+                ctx.fillText(title, centerX, 74);
+
+                ctx.fillStyle = "rgba(255,255,255,0.03)";
+                ctx.fillRect(jarX, jarY, jarW, jarH);
+
+                if (fillH > 0) {
+                    const grad = ctx.createLinearGradient(0, jarY + jarH - fillH, 0, jarY + jarH);
+                    grad.addColorStop(0, colorTop);
+                    grad.addColorStop(1, colorBottom);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(jarX + 4, jarY + jarH - fillH, jarW - 8, fillH);
+                }
+
+                ctx.strokeStyle = borderColor;
+                ctx.lineWidth = 6;
+                ctx.strokeRect(jarX, jarY, jarW, jarH);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "800 17px var(--font-family)";
+                ctx.fillText(`${level} / ${dynamicJarTarget} aciertos`, centerX, jarY + jarH + 28);
+            };
+
+            drawTeamJar(w * 0.3, redJarLevel, "#ff6b6b", "#ff3f34", "🔴 EQUIPO ROJO", "#ff3f34");
+            drawTeamJar(w * 0.7, blueJarLevel, "#48dbfb", "#00d2ff", "🔵 EQUIPO AZUL", "#00d2ff");
+        }
+
         function drawMarathonMinigame(ctx, w, h) {
             ctx.fillStyle = "#0a0e1a";
             ctx.fillRect(0, 0, w, h);
@@ -1430,8 +1490,19 @@
                 podiumContainer.appendChild(step);
             });
 
-            document.getElementById('winner-subtitle').innerText = top3[0] ? 
-                `¡Felicidades a ${top3[0].name} por el primer puesto!` : "¡Partida finalizada con éxito!";
+            let subtitleText = "¡Partida finalizada con éxito!";
+            if(selectedMinigame === 'jar_teams') {
+                if(redJarLevel > blueJarLevel) {
+                    subtitleText = `¡Gana el 🔴 EQUIPO ROJO (${redJarLevel} aciertos) frente al 🔵 AZUL (${blueJarLevel} aciertos)!`;
+                } else if(blueJarLevel > redJarLevel) {
+                    subtitleText = `¡Gana el 🔵 EQUIPO AZUL (${blueJarLevel} aciertos) frente al 🔴 ROJO (${redJarLevel} aciertos)!`;
+                } else {
+                    subtitleText = `¡Empate en la jarra por equipos (${redJarLevel} aciertos cada uno)!`;
+                }
+            } else if(top3[0]) {
+                subtitleText = `¡Felicidades a ${top3[0].name} por el primer puesto!`;
+            }
+            document.getElementById('winner-subtitle').innerText = subtitleText;
         }
 
         /* --- INFORME PDF --- */
@@ -1454,22 +1525,23 @@
                 doc.setFont("helvetica", "normal");
                 doc.text(`Sala PIN: ${roomPin}  |  Minijuego: ${selectedMinigame.toUpperCase()}`, 105, 27, { align: "center" });
 
+                const showTeamCol = isTeamGame(selectedMinigame);
                 const tableBody = sorted.map((p, index) => {
                     const totalAttempts = p.hits + p.misses;
                     const precision = totalAttempts > 0 ? ((p.hits / totalAttempts) * 100).toFixed(1) + "%" : "0%";
-                    return [
-                        `#${index + 1}`,
-                        p.name,
-                        p.hits,
-                        p.misses,
-                        precision,
-                        `${p.score} pts`
-                    ];
+                    const row = [`#${index + 1}`, p.name];
+                    if(showTeamCol) row.push(p.team === 'red' ? 'Rojo' : 'Azul');
+                    row.push(p.hits, p.misses, precision, `${p.score} pts`);
+                    return row;
                 });
+
+                const headers = showTeamCol
+                    ? [['Posición', 'Nombre del Alumno', 'Equipo', 'Aciertos', 'Fallos', 'Precisión', 'Puntuación']]
+                    : [['Posición', 'Nombre del Alumno', 'Aciertos', 'Fallos', 'Precisión', 'Puntuación']];
 
                 doc.autoTable({
                     startY: 45,
-                    head: [['Posición', 'Nombre del Alumno', 'Aciertos', 'Fallos', 'Precisión', 'Puntuación']],
+                    head: headers,
                     body: tableBody,
                     theme: 'striped',
                     headStyles: { fillColor: [59, 130, 246], textColor: 255, fontStyle: 'bold' },
