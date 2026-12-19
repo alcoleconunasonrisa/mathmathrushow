@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>Suite Educativa de Restas e Interactivas</title>
+    <title>Suite de División: Directa, con Restas y Cálculo Mental</title>
     <!-- Fonts & Icons -->
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;700;900&family=Outfit:wght@400;700;900&family=Orbitron:wght@700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -33,6 +33,10 @@
             --primary: #fbbf24;
             --secondary: #a29bfe;
             --primary-mult: #22d3ee;
+            --badge-directa: #0ea5e9;
+            --badge-resta: #f97316;
+            --badge-manip: #10b981;
+            --badge-mental: #a855f7;
         }
 
         body {
@@ -159,15 +163,45 @@
 
         .menu-title {
             text-align: center;
-            margin-bottom: 25px;
+            margin-bottom: 10px;
             font-size: clamp(1.5rem, 5vw, 2rem);
             font-weight: 900;
             color: var(--secondary-accent);
         }
 
+        .menu-subtitle {
+            text-align: center;
+            color: #94a3b8;
+            font-size: 0.98rem;
+            margin-bottom: 22px;
+            max-width: 760px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .legend-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 6px 12px;
+            border-radius: 999px;
+        }
+
         .menu-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
             gap: 20px;
             width: 100%;
         }
@@ -176,7 +210,7 @@
             background: #1e293b;
             border: 2px solid rgba(255, 255, 255, 0.1);
             border-radius: 20px;
-            padding: 25px;
+            padding: 22px;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -184,6 +218,7 @@
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
         }
 
         .menu-card:hover {
@@ -192,22 +227,68 @@
             box-shadow: 0 15px 30px rgba(56, 189, 248, 0.2);
         }
 
-        .menu-card i {
-            font-size: 2.5rem;
+        .card-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .step-pill {
+            font-size: 0.72rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #cbd5e1;
+            background: rgba(255,255,255,0.08);
+            padding: 4px 10px;
+            border-radius: 999px;
+        }
+
+        .method-badge {
+            font-size: 0.72rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            color: #0f172a;
+        }
+        .badge-directa { background: #38bdf8; }
+        .badge-resta { background: #fb923c; }
+        .badge-manip { background: #4ade80; }
+        .badge-mental { background: #c084fc; }
+
+        .menu-card i.main-icon {
+            font-size: 2.3rem;
             color: var(--secondary-accent);
-            margin-bottom: 15px;
+            margin-bottom: 12px;
         }
 
         .menu-card h3 {
-            font-size: 1.3rem;
-            margin-bottom: 10px;
+            font-size: 1.25rem;
+            margin-bottom: 8px;
             color: #f8fafc;
         }
 
         .menu-card p {
             font-size: 0.9rem;
             color: #94a3b8;
-            line-height: 1.4;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .card-meta {
+            margin-top: auto;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid rgba(255,255,255,0.08);
+            padding: 6px 12px;
+            border-radius: 10px;
+            width: 100%;
         }
 
         /* --- ESTILOS JUEGO 1 Y 2 (LABORATORIO & FACTORÍA) --- */
@@ -350,6 +431,19 @@
             position: relative; 
             box-shadow: 0 15px 35px rgba(0,0,0,0.25);
             box-sizing: border-box;
+        }
+
+        .sub-header-note {
+            text-align: center;
+            background: #f1f5f9;
+            color: #334155;
+            border-left: 4px solid #0ea5e9;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 0.92rem;
+            margin: 0 auto 14px auto;
+            max-width: 620px;
+            width: 100%;
         }
 
         .instruccion-div {
@@ -502,7 +596,7 @@
 
         .pantalla-sub { display: none; height: 100%; width: 100%; flex-direction: column; justify-content: center; }
         .pantalla-sub.active { display: flex; }
-        .btn-nivel-sub { width: 100%; max-width: 400px; padding: 14px; margin: 6px auto; border: none; border-radius: 16px; color: white; font-weight: bold; cursor: pointer; font-size: 1.15rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.2s;}
+        .btn-nivel-sub { width: 100%; max-width: 480px; padding: 14px 18px; margin: 6px auto; border: none; border-radius: 16px; color: white; font-weight: bold; cursor: pointer; font-size: 1.08rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); transition: transform 0.2s; text-align: left; }
         .btn-nivel-sub:hover { transform: scale(1.02); }
 
         /* --- ESTILOS JUEGO 6 (DIVISIONES x10, 100, 1000) --- */
@@ -566,7 +660,7 @@
             </a>
             <div class="app-title">
                 <i class="fas fa-calculator"></i>
-                <span id="app-title-text">Laboratorio de Operaciones</span>
+                <span id="app-title-text">Ruta de División Interactiva</span>
             </div>
         </div>
         <button class="btn-menu-toggle" onclick="showMainMenu()">
@@ -576,45 +670,89 @@
 
     <div class="main-container">
 
-        <!-- MENÚ PRINCIPAL -->
+        <!-- MENÚ PRINCIPAL SECUENCIADO -->
         <div id="view-main-menu" class="game-view active">
-            <h2 class="menu-title">Selecciona una Actividad</h2>
+            <h2 class="menu-title">Ruta de Aprendizaje por Etapas</h2>
+            <p class="menu-subtitle">Sigue el orden sugerido o elige un módulo según el método que trabajes en clase.</p>
+
+            <div class="legend-bar">
+                <span class="legend-item"><span class="method-badge badge-manip">Manipulativa</span> Reparto o agrupación visual</span>
+                <span class="legend-item"><span class="method-badge badge-directa">Directa</span> Resto calculado sin escribir restas</span>
+                <span class="legend-item"><span class="method-badge badge-resta">Con restas</span> Producto y resta paso a paso</span>
+                <span class="legend-item"><span class="method-badge badge-mental">Mental</span> Reglas ÷10, ÷100 y ÷1000</span>
+            </div>
+
             <div class="menu-grid">
                 <div class="menu-card" onclick="openGame('game-lab-div')">
-                    <i class="fas fa-flask"></i>
-                    <h3>Laboratorio de División</h3>
-                    <p>Sincroniza y reparte gemas de materia en sus contenedores.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 1 · Base</span>
+                        <span class="method-badge badge-manip">Manipulativa</span>
+                    </div>
+                    <i class="fas fa-flask main-icon"></i>
+                    <h3>Laboratorio de Reparto</h3>
+                    <p>Reparte gemas en frascos iguales y comprueba divisiones exactas o con resto.</p>
+                    <div class="card-meta">5 misiones · Divisores 2–5 · Resto visible</div>
                 </div>
+
                 <div class="menu-card" onclick="openGame('game-fact-mult')">
-                    <i class="fas fa-bolt"></i>
-                    <h3>Factoría de Multiplicación</h3>
-                    <p>Genera celdas de energía agrupándolas correctamente.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 2 · Puente</span>
+                        <span class="method-badge badge-manip">Manipulativa</span>
+                    </div>
+                    <i class="fas fa-bolt main-icon"></i>
+                    <h3>Factoría de Grupos</h3>
+                    <p>Construye grupos iguales para conectar la multiplicación con la división.</p>
+                    <div class="card-meta">5 misiones · Tablas básicas · Total de celdas</div>
                 </div>
+
                 <div class="menu-card" onclick="openGame('game-div-pro')">
-                    <i class="fas fa-divide"></i>
-                    <h3>División Pro</h3>
-                    <p>Resuelve divisiones paso a paso por 1 cifra con niveles infinitos.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 3 · 1 Cifra</span>
+                        <span class="method-badge badge-directa">Directa</span>
+                    </div>
+                    <i class="fas fa-divide main-icon"></i>
+                    <h3>División 1 Cifra (Directa)</h3>
+                    <p>Divide entre 1 cifra sin escribir restas intermedias: cociente y resto directo.</p>
+                    <div class="card-meta">6 niveles · Exactas, con resto y 0 al cociente</div>
                 </div>
+
                 <div class="menu-card" onclick="openGame('game-div-2c')">
-                    <i class="fas fa-list-ol"></i>
-                    <h3>División 2 Cifras</h3>
-                    <p>Aprende el método con restas intermedias guiadas paso a paso.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 4 · 2 Cifras</span>
+                        <span class="method-badge badge-resta">Con restas</span>
+                    </div>
+                    <i class="fas fa-list-ol main-icon"></i>
+                    <h3>División 2 Cifras (Con Restas)</h3>
+                    <p>Aprende el algoritmo guiado escribiendo el producto y restando en cada paso.</p>
+                    <div class="card-meta">3 niveles · Divisores 10–12, 13–25 y 26–45</div>
                 </div>
+
                 <div class="menu-card" onclick="openGame('game-div-mister')">
-                    <i class="fas fa-crown"></i>
-                    <h3>División Maestra</h3>
-                    <p>Desafíos avanzados con dividendos y divisores grandes.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 5 · Ampliación</span>
+                        <span class="method-badge badge-directa">Directa</span>
+                    </div>
+                    <i class="fas fa-crown main-icon"></i>
+                    <h3>División 2–3 Cifras (Directa)</h3>
+                    <p>Desafíos de cálculo directo con dividendos largos y divisores de 2 o 3 cifras.</p>
+                    <div class="card-meta">4 niveles · Div. 2 cif. (3–7 cif.) y 3 cif. (8 cif.)</div>
                 </div>
+
                 <div class="menu-card" onclick="openGame('game-div-10')">
-                    <i class="fas fa-angle-double-right"></i>
-                    <h3>División x10, 100, 1000</h3>
-                    <p>Mueve la coma o quita ceros rápidamente.</p>
+                    <div class="card-top">
+                        <span class="step-pill">Etapa 6 · Potencias</span>
+                        <span class="method-badge badge-mental">Mental</span>
+                    </div>
+                    <i class="fas fa-angle-double-right main-icon"></i>
+                    <h3>División ÷10, ÷100, ÷1000</h3>
+                    <p>Aplica el desplazamiento de la coma o simplificación de ceros en horizontal.</p>
+                    <div class="card-meta">2 niveles · Naturales y decimales</div>
                 </div>
             </div>
         </div>
 
         <!-- =================================================================== -->
-        <!-- JUEGO 1: LABORATORIO DE DIVISIÓN -->
+        <!-- JUEGO 1: LABORATORIO DE REPARTO -->
         <!-- =================================================================== -->
         <div id="game-lab-div" class="game-view">
             <div class="hud">
@@ -640,7 +778,7 @@
         </div>
 
         <!-- =================================================================== -->
-        <!-- JUEGO 2: FACTORÍA DE MULTIPLICACIÓN -->
+        <!-- JUEGO 2: FACTORÍA DE GRUPOS -->
         <!-- =================================================================== -->
         <div id="game-fact-mult" class="game-view">
             <div class="hud">
@@ -666,18 +804,19 @@
         </div>
 
         <!-- =================================================================== -->
-        <!-- JUEGO 3: DIVISIÓN PRO -->
+        <!-- JUEGO 3: DIVISIÓN 1 CIFRA (MÉTODO DIRECTO / SIN RESTAS) -->
         <!-- =================================================================== -->
         <div id="game-div-pro" class="game-view">
             <div class="div-container">
                 <div id="g3-menu" class="pantalla-sub active">
-                    <h1 style="text-align:center; color:#1a2980; margin-bottom:15px; font-size: 1.8rem;">Elegir Nivel</h1>
-                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g3_iniciar(1)">Nivel 1: Iniciación (1 cifra)</button>
-                    <button class="btn-nivel-sub" style="background:#2e7d32" onclick="g3_iniciar(2)">Nivel 2: Básico (2 cifras)</button>
-                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g3_iniciar(3)">Nivel 3: Intermedio (+ Resto)</button>
-                    <button class="btn-nivel-sub" style="background:#ef6c00" onclick="g3_iniciar(4)">Nivel 4: Avanzado (3 cifras)</button>
-                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g3_iniciar(5)">Nivel 5: Experto (4 cifras)</button>
-                    <button class="btn-nivel-sub" style="background:#8e24aa" onclick="g3_iniciar(6)">Nivel 6: Cero al Cociente</button>
+                    <h1 style="text-align:center; color:#1a2980; margin-bottom:8px; font-size: 1.8rem;">División 1 Cifra · Método Directo</h1>
+                    <p class="sub-header-note" style="border-left-color:#0ea5e9;"><strong>Sin restas escritas:</strong> calculas el cociente y anotas directamente el resto de cada paso.</p>
+                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g3_iniciar(1)">Nivel 1 · Exactas (div. 6–20 · divisor 2–5)</button>
+                    <button class="btn-nivel-sub" style="background:#2e7d32" onclick="g3_iniciar(2)">Nivel 2 · 2 cifras exactas (div. 21–99 · divisor 2–6)</button>
+                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g3_iniciar(3)">Nivel 3 · Con resto (div. 40–99 · divisor 3–9)</button>
+                    <button class="btn-nivel-sub" style="background:#ef6c00" onclick="g3_iniciar(4)">Nivel 4 · 3 cifras (div. 100–999 · divisor 3–7)</button>
+                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g3_iniciar(5)">Nivel 5 · 4 cifras (div. 1000–9999 · divisor 4–9)</button>
+                    <button class="btn-nivel-sub" style="background:#8e24aa" onclick="g3_iniciar(6)">Nivel 6 · Cero al cociente (divisor 3–5)</button>
                 </div>
 
                 <div id="g3-juego" class="pantalla-sub">
@@ -712,11 +851,10 @@
                         </div>
                     </div>
 
-                    <!-- Banner de Celebración Inferior -->
                     <div id="g3-banner-celebracion" class="celebration-banner">
                         <div class="celebration-text">
                             <i class="fas fa-trophy" style="color:#eab308; font-size:1.4rem;"></i>
-                            <span>¡Excelente! División completada correctamente.</span>
+                            <span>¡Excelente! División directa completada correctamente.</span>
                         </div>
                         <button class="btn-next-inline" onclick="g3_iniciar(g3_nivelActual)">Siguiente <i class="fas fa-arrow-right"></i></button>
                     </div>
@@ -725,15 +863,16 @@
         </div>
 
         <!-- =================================================================== -->
-        <!-- JUEGO 4: DIVISIÓN 2 CIFRAS -->
+        <!-- JUEGO 4: DIVISIÓN 2 CIFRAS (CON RESTAS INTERMEDIAS) -->
         <!-- =================================================================== -->
         <div id="game-div-2c" class="game-view">
             <div class="div-container">
                 <div id="g4-menu" class="pantalla-sub active">
-                    <h1 style="text-align:center; color:#1e3c72; margin-bottom:15px; font-size: 1.8rem;">División Paso a Paso (2 Cifras)</h1>
-                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g4_iniciar(1)">Nivel 1: Divisor 10-12</button>
-                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g4_iniciar(2)">Nivel 2: Intermedio</button>
-                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g4_iniciar(3)">Nivel 3: Experto</button>
+                    <h1 style="text-align:center; color:#1e3c72; margin-bottom:8px; font-size: 1.8rem;">División 2 Cifras · Con Restas</h1>
+                    <p class="sub-header-note" style="border-left-color:#f97316;"><strong>Método con restas:</strong> escribes el producto (cociente × divisor) y calculas la resta intermedia paso a paso.</p>
+                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g4_iniciar(1)">Nivel 1 · Divisor 10–12 (cociente 10–30)</button>
+                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g4_iniciar(2)">Nivel 2 · Divisor 13–25 (cociente 20–50)</button>
+                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g4_iniciar(3)">Nivel 3 · Divisor 26–45 (cociente 30–99)</button>
                 </div>
 
                 <div id="g4-juego" class="pantalla-sub">
@@ -768,11 +907,10 @@
                         </div>
                     </div>
 
-                    <!-- Banner de Celebración Inferior -->
                     <div id="g4-banner-celebracion" class="celebration-banner">
                         <div class="celebration-text">
                             <i class="fas fa-star" style="color:#eab308; font-size:1.4rem;"></i>
-                            <span>¡Perfecto! Has resuelto la división de dos cifras.</span>
+                            <span>¡Perfecto! Has resuelto la división con restas.</span>
                         </div>
                         <button class="btn-next-inline" onclick="g4_iniciar(g4_nivelActual)">Siguiente <i class="fas fa-arrow-right"></i></button>
                     </div>
@@ -781,16 +919,17 @@
         </div>
 
         <!-- =================================================================== -->
-        <!-- JUEGO 5: DIVISIÓN MAESTRA -->
+        <!-- JUEGO 5: DIVISIÓN 2–3 CIFRAS (MÉTODO DIRECTO) -->
         <!-- =================================================================== -->
         <div id="game-div-mister" class="game-view">
             <div class="div-container">
                 <div id="g5-menu" class="pantalla-sub active">
-                    <h1 style="text-align:center; color:#0f2027; margin-bottom:15px; font-size: 1.8rem;">División Maestra</h1>
-                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g5_iniciar(1)">Nivel 1: Divisor 2 cif. / Dividendo 3</button>
-                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g5_iniciar(2)">Nivel 2: Divisor 2 cif. / Dividendo 5</button>
-                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g5_iniciar(3)">Nivel 3: Divisor 2 cif. / Dividendo 7</button>
-                    <button class="btn-nivel-sub" style="background:#6a1b9a" onclick="g5_iniciar(4)">Nivel PRO: Divisor 3 cif. / Dividendo 8</button>
+                    <h1 style="text-align:center; color:#0f2027; margin-bottom:8px; font-size: 1.8rem;">División 2–3 Cifras · Método Directo</h1>
+                    <p class="sub-header-note" style="border-left-color:#0ea5e9;"><strong>Sin restas escritas:</strong> ampliación para practicar el resto directo con dividendos extensos.</p>
+                    <button class="btn-nivel-sub" style="background:#43a047" onclick="g5_iniciar(1)">Nivel 1 · Divisor 2 cif. / Dividendo 3 cif.</button>
+                    <button class="btn-nivel-sub" style="background:#fb8c00" onclick="g5_iniciar(2)">Nivel 2 · Divisor 2 cif. / Dividendo 5 cif.</button>
+                    <button class="btn-nivel-sub" style="background:#e53935" onclick="g5_iniciar(3)">Nivel 3 · Divisor 2 cif. / Dividendo 7 cif.</button>
+                    <button class="btn-nivel-sub" style="background:#6a1b9a" onclick="g5_iniciar(4)">Nivel 4 · Divisor 3 cif. / Dividendo 8 cif.</button>
                 </div>
 
                 <div id="g5-juego" class="pantalla-sub">
@@ -825,11 +964,10 @@
                         </div>
                     </div>
 
-                    <!-- Banner de Celebración Inferior -->
                     <div id="g5-banner-celebracion" class="celebration-banner">
                         <div class="celebration-text">
                             <i class="fas fa-crown" style="color:#eab308; font-size:1.4rem;"></i>
-                            <span>¡Increíble! Dominas la división avanzada.</span>
+                            <span>¡Increíble! Dominas la división directa avanzada.</span>
                         </div>
                         <button class="btn-next-inline" onclick="g5_iniciar(g5_nivelActual)">Siguiente <i class="fas fa-arrow-right"></i></button>
                     </div>
@@ -843,9 +981,10 @@
         <div id="game-div-10" class="game-view">
             <div class="div-container" style="max-width: 850px;">
                 <div id="g6-menu" class="pantalla-sub active">
-                    <h1 style="text-align:center; color:#721e1e; margin-bottom: 20px; font-size: 1.8rem;">Divisiones :10, :100, :1000</h1>
-                    <button class="btn-nivel-sub" style="background:#ef4444" onclick="g6_iniciar(1)">NIVEL 1<br><small style="font-weight: normal; font-size: 0.85rem;">Números Naturales</small></button>
-                    <button class="btn-nivel-sub" style="background:#f59e0b" onclick="g6_iniciar(2)">NIVEL 2<br><small style="font-weight: normal; font-size: 0.85rem;">Números Decimales</small></button>
+                    <h1 style="text-align:center; color:#721e1e; margin-bottom: 8px; font-size: 1.8rem;">Cálculo Mental · ÷10, ÷100, ÷1000</h1>
+                    <p class="sub-header-note" style="border-left-color:#a855f7;"><strong>Regla de potencias de 10:</strong> quita ceros o desplaza la coma hacia la izquierda.</p>
+                    <button class="btn-nivel-sub" style="background:#ef4444" onclick="g6_iniciar(1)">Nivel 1 · Números naturales<br><small style="font-weight: normal; font-size: 0.85rem;">Dividendos de 3 a 4 cifras</small></button>
+                    <button class="btn-nivel-sub" style="background:#f59e0b" onclick="g6_iniciar(2)">Nivel 2 · Números decimales<br><small style="font-weight: normal; font-size: 0.85rem;">Desplazamiento de coma decimal</small></button>
                 </div>
 
                 <div id="g6-juego" class="pantalla-sub">
@@ -876,7 +1015,6 @@
                         </div>
                     </div>
 
-                    <!-- Banner de Celebración Inferior -->
                     <div id="g6-banner-celebracion" class="celebration-banner" style="margin-top:20px;">
                         <div class="celebration-text">
                             <i class="fas fa-star" style="color:#eab308; font-size:1.4rem;"></i>
@@ -894,7 +1032,6 @@
     <!-- LÓGICA DE CONTROL Y JUEGOS -->
     <!-- =================================================================== -->
     <script>
-        // Navegación General
         function openGame(gameId) {
             document.querySelectorAll('.game-view').forEach(view => view.classList.remove('active'));
             const targetView = document.getElementById(gameId);
@@ -915,7 +1052,6 @@
             document.getElementById('view-main-menu').classList.add('active');
         }
 
-        // Sistema de Audio
         let audioCtx = null;
         function playSoundCommon(type) {
             try {
@@ -937,9 +1073,6 @@
             } catch(e) {}
         }
 
-        /* =====================================================================
-           CONTROL DE TECLADO FÍSICO AUTOMÁTICO (PC / TECLADOS EXTERNOS)
-           ===================================================================== */
         document.addEventListener('keydown', function(event) {
             if (event.target.tagName === 'INPUT' || event.target.tagName === 'TEXTAREA') return;
 
@@ -1000,7 +1133,7 @@
         });
 
         /* ---------------------------------------------------------------------
-           LÓGICA JUEGO 1: LABORATORIO DE DIVISIÓN
+           LÓGICA JUEGO 1: LABORATORIO DE REPARTO
            --------------------------------------------------------------------- */
         const g1_missions = [
             { total: 12, jars: 3, expected: 4, remain: 0, text: "Reparte 12 gemas en 3 frascos por igual." },
@@ -1133,9 +1266,8 @@
             g1_initMission();
         }
 
-
         /* ---------------------------------------------------------------------
-           LÓGICA JUEGO 2: FACTORÍA DE MULTIPLICACIÓN
+           LÓGICA JUEGO 2: FACTORÍA DE GRUPOS
            --------------------------------------------------------------------- */
         const g2_missions = [
             { groups: 3, perGroup: 4, text: "Crea 3 grupos con 4 celdas de energía cada uno." },
@@ -1271,9 +1403,8 @@
             g2_initMission();
         }
 
-
         /* ---------------------------------------------------------------------
-           LÓGICA JUEGO 3: DIVISIÓN PRO (1 Cifra)
+           LÓGICA JUEGO 3: DIVISIÓN 1 CIFRA (DIRECTA / SIN RESTAS)
            --------------------------------------------------------------------- */
         let g3_dividendo, g3_divisor, g3_cifras = [];
         let g3_cursorCifra = 0, g3_restoActual = "", g3_valorAdividir = "", g3_fase = "", g3_indexInput = 0, g3_celdasActuales = [], g3_valorObjetivo = "";
@@ -1337,7 +1468,7 @@
                     playSoundCommon('acierto');
                     document.getElementById('g3-tablero').classList.add('completado');
                     document.getElementById('g3-banner-celebracion').classList.add('show');
-                    document.getElementById('g3-instruccion').innerHTML = `<i class="fas fa-check-circle"></i> <span>¡División completada con éxito!</span>`;
+                    document.getElementById('g3-instruccion').innerHTML = `<i class="fas fa-check-circle"></i> <span>¡División directa completada con éxito!</span>`;
                 }, 400);
                 return;
             }
@@ -1392,9 +1523,9 @@
             g3_fase = "RESTO";
             const resto = (parseInt(g3_valorAdividir) % g3_divisor).toString();
             g3_valorObjetivo = resto;
-            g3_indexInput = resto.length - 1; // Entrada de derecha a izquierda
+            g3_indexInput = resto.length - 1;
             g3_celdasActuales = [];
-            document.getElementById('g3-instruccion').innerHTML = `<i class="fas fa-minus-circle"></i> <span>Fase: Escribe el resto (de derecha a izquierda)</span>`;
+            document.getElementById('g3-instruccion').innerHTML = `<i class="fas fa-minus-circle"></i> <span>Fase: Escribe el resto directo (de derecha a izquierda)</span>`;
             
             const area = document.getElementById('g3-bloque-izquierdo');
             const filaResto = document.createElement('div');
@@ -1455,11 +1586,8 @@
             document.getElementById('g3-menu').classList.add('active');
         }
 
-        function g3_volverAJugarMismoNivel() { g3_iniciar(g3_nivelActual); }
-
-
         /* ---------------------------------------------------------------------
-           LÓGICA JUEGO 4: DIVISIÓN 2 CIFRAS (COCIENTE A MANDAR POR USUARIO)
+           LÓGICA JUEGO 4: DIVISIÓN 2 CIFRAS (CON RESTAS INTERMEDIAS)
            --------------------------------------------------------------------- */
         let g4_dividendo, g4_divisor, g4_cifras = [];
         let g4_cursorCifra = 0, g4_restoActual = "", g4_valorAdividir = "", g4_fase = "", g4_indexInput = 0, g4_celdasActuales = [], g4_valorObjetivo = "";
@@ -1506,7 +1634,7 @@
                     playSoundCommon('acierto');
                     document.getElementById('g4-tablero').classList.add('completado');
                     document.getElementById('g4-banner-celebracion').classList.add('show');
-                    document.getElementById('g4-instruccion').innerHTML = `<i class="fas fa-check-circle"></i> <span>¡División de dos cifras completada!</span>`;
+                    document.getElementById('g4-instruccion').innerHTML = `<i class="fas fa-check-circle"></i> <span>¡División con restas completada!</span>`;
                 }, 400);
                 return;
             }
@@ -1543,7 +1671,6 @@
             g4_valorObjetivo = q.toString();
             document.getElementById('g4-instruccion').innerHTML = `<i class="fas fa-calculator"></i> <span>Fase: ¿Cuántas veces cabe ${g4_divisor} en ${g4_valorAdividir}?</span>`;
             
-            // Se crea la celda VACÍA para que el usuario ponga el cociente
             const c = g4_crearCelda("", true);
             document.getElementById('g4-cociente-display').appendChild(c);
             g4_celdasActuales = [c]; g4_indexInput = 0;
@@ -1561,7 +1688,7 @@
             filaProd.className = 'fila';
             filaProd.innerHTML = '<span class="signo-resta">-</span>';
             
-            const espaciosNecesarios = (g4_cursorCifra) - producto.length;
+            const espaciosNecesarios = Math.max(0, (g4_cursorCifra) - producto.length);
             for(let i=0; i<espaciosNecesarios; i++) filaProd.appendChild(g4_crearEspacio());
             
             g4_celdasActuales = [];
@@ -1578,7 +1705,6 @@
             linea.style.width = (producto.length * 36) + "px";
             area.appendChild(linea);
 
-            // Entrada de derecha a izquierda
             g4_indexInput = g4_celdasActuales.length - 1;
             g4_celdasActuales[g4_indexInput].classList.add('activa');
             g4_autoScroll();
@@ -1596,7 +1722,7 @@
             filaResta.className = 'fila';
             filaResta.innerHTML = '<div class="signo-resta"></div>';
             
-            const espaciosNecesarios = (g4_cursorCifra) - resto.length;
+            const espaciosNecesarios = Math.max(0, (g4_cursorCifra) - resto.length);
             for(let i=0; i<espaciosNecesarios; i++) filaResta.appendChild(g4_crearEspacio());
 
             g4_celdasActuales = [];
@@ -1607,7 +1733,6 @@
             }
             area.appendChild(filaResta);
             
-            // Entrada de derecha a izquierda
             g4_indexInput = g4_celdasActuales.length - 1;
             g4_celdasActuales[g4_indexInput].classList.add('activa');
             g4_autoScroll();
@@ -1672,11 +1797,8 @@
             document.getElementById('g4-menu').classList.add('active');
         }
 
-        function g4_volverAJugarMismoNivel() { g4_iniciar(g4_nivelActual); }
-
-
         /* ---------------------------------------------------------------------
-           LÓGICA JUEGO 5: DIVISIÓN MAESTRA
+           LÓGICA JUEGO 5: DIVISIÓN 2–3 CIFRAS (DIRECTA)
            --------------------------------------------------------------------- */
         let g5_dividendo, g5_divisor, g5_cifras = [];
         let g5_cursorCifra = 0, g5_restoActual = "", g5_valorAdividir = "", g5_fase = "", g5_indexInput = 0, g5_celdasActuales = [], g5_valorObjetivo = "";
@@ -1726,7 +1848,7 @@
                     playSoundCommon('acierto'); 
                     document.getElementById('g5-tablero').classList.add('completado');
                     document.getElementById('g5-banner-celebracion').classList.add('show');
-                    document.getElementById('g5-instruccion').innerHTML = `<i class="fas fa-crown"></i> <span>¡División Maestra completada!</span>`;
+                    document.getElementById('g5-instruccion').innerHTML = `<i class="fas fa-crown"></i> <span>¡División directa avanzada completada!</span>`;
                 }, 400);
                 return;
             }
@@ -1778,12 +1900,12 @@
             g5_restoActual = restoNum.toString(); 
             g5_valorObjetivo = restoStr; 
             
-            document.getElementById('g5-instruccion').innerHTML = `<i class="fas fa-minus-circle"></i> <span>Fase: Escribe el resto (de derecha a izquierda)</span>`;
+            document.getElementById('g5-instruccion').innerHTML = `<i class="fas fa-minus-circle"></i> <span>Fase: Escribe el resto directo (de derecha a izquierda)</span>`;
             const area = document.getElementById('g5-bloque-izquierdo');
             const filaResta = document.createElement('div');
             filaResta.className = 'fila';
             
-            const espaciosNecesarios = (g5_cursorCifra) - restoStr.length;
+            const espaciosNecesarios = Math.max(0, (g5_cursorCifra) - restoStr.length);
             for(let i=0; i<espaciosNecesarios; i++) filaResta.appendChild(g5_crearEspacio());
 
             g5_celdasActuales = [];
@@ -1794,7 +1916,6 @@
             }
             area.appendChild(filaResta);
             
-            // Entrada de derecha a izquierda
             g5_indexInput = g5_celdasActuales.length - 1;
             g5_celdasActuales[g5_indexInput].classList.add('activa');
             g5_autoScroll();
@@ -1857,9 +1978,6 @@
             document.getElementById('g5-juego').classList.remove('active');
             document.getElementById('g5-menu').classList.add('active');
         }
-
-        function g5_volverAJugarMismoNivel() { g5_iniciar(g5_nivelActual); }
-
 
         /* ---------------------------------------------------------------------
            LÓGICA JUEGO 6: DIVISIÓN POR 10, 100, 1000
