@@ -516,7 +516,7 @@
         }
 
         .key.delete {
-            grid-column: span 2;
+            grid-column: span 1;
             background: rgba(255, 63, 52, 0.15);
             border-color: var(--danger);
             color: var(--danger);
@@ -742,8 +742,9 @@
                 <button class="key" onclick="pressKey(1)">1</button>
                 <button class="key" onclick="pressKey(2)">2</button>
                 <button class="key" onclick="pressKey(3)">3</button>
+                <button class="key" onclick="pressKey('-')" style="border-color: var(--secondary); color: var(--secondary);">−</button>
                 <button class="key" onclick="pressKey(0)">0</button>
-                <button class="key delete" onclick="deleteKey()">⌫ BORRAR</button>
+                <button class="key delete" onclick="deleteKey()" style="grid-column: span 1;">⌫</button>
             </div>
         </div>
     </div>
@@ -942,11 +943,13 @@
         } catch(e) { console.error(e); }
     }
 
-    // Teclado físico
+    // Teclado físico (ahora acepta el signo menos "-")
     document.addEventListener('keydown', (e) => {
         if (!gameActive) return;
         if (e.key >= '0' && e.key <= '9') {
-            pressKey(parseInt(e.key, 10));
+            pressKey(e.key);
+        } else if (e.key === '-') {
+            pressKey('-');
         } else if (e.key === 'Backspace' || e.key === 'Delete') {
             deleteKey();
         }
@@ -1178,14 +1181,25 @@
         }
     }
 
-    function pressKey(num) {
+    function pressKey(val) {
         if(!gameActive) return;
         initAudio();
         playSound('tecla');
-        
+
+        const strVal = String(val);
+
+        // Solo permitir el signo menos al principio y una sola vez
+        if (strVal === '-') {
+            if (currentInput === "") {
+                currentInput = "-";
+                document.getElementById('respuesta-display').innerText = currentInput;
+            }
+            return;
+        }
+
         if (currentInput.length >= correctAns.toString().length + 1) return;
 
-        currentInput += num;
+        currentInput += strVal;
         document.getElementById('respuesta-display').innerText = currentInput;
         
         if(currentInput.length === correctAns.toString().length) {
