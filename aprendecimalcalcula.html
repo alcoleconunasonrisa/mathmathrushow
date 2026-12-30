@@ -1067,35 +1067,52 @@
             const conf=nivelesConfigDT[n]||nivelesConfigDT[1];
             let t=conf.tipo;
             if(t==="MIX")t=Math.random()>0.5?"NAT_DEC":"DEC_DEC";
-            const maxDivEntero=(conf.cifrasMax===2)?99:999;
-            let dStr,decsD,dNum,coc,divStr,divNum;
-            let intentos=0;
-            do{
-                decsD=(conf.decsDivMax===1)?1:(Math.random()>0.5?1:2);
-                const minD=Math.pow(10,decsD);
-                const maxD=Math.min(maxDivEntero,Math.pow(10,decsD+1)-1);
-                dNum=Math.floor(Math.random()*(maxD-minD+1)+minD)/Math.pow(10,decsD);
-                dStr=dNum.toFixed(decsD);
-                coc=Math.floor(Math.random()*(conf.maxCoc-conf.minCoc+1)+conf.minCoc);
-                divNum=dNum*coc;
-                if(t==="NAT_DEC"){
-                    divStr=Math.round(divNum).toString();
+            const esDosCifras=(conf.cifrasMax===2);
+            const decsD=(conf.decsDivMax===1)?1:(Math.random()>0.5?1:2);
+            let dNum, dStr, coc, divStr;
+            for(let intentos=0; intentos<150; intentos++){
+                if(esDosCifras){
+                    // Divisor de 2 cifras totales (ej. 1,2 -> 9,9 o 0,12 -> 0,99)
+                    const dEntero=Math.floor(Math.random()*88)+12; // 12..99 sin terminar en 0
+                    if(dEntero%10===0)continue;
+                    dNum=dEntero/Math.pow(10,decsD);
+                    dStr=dNum.toFixed(decsD);
+                    // Cociente pequeño para que el dividendo sea manejable (2-3 cifras)
+                    const maxCoc2=Math.min(conf.maxCoc, Math.floor(95/dNum));
+                    const minCoc2=Math.min(conf.minCoc, Math.max(2, maxCoc2));
+                    if(maxCoc2<2)continue;
+                    coc=Math.floor(Math.random()*(maxCoc2-minCoc2+1))+minCoc2;
                 }else{
-                    const decsDiv=(conf.cifrasMax===2)?1:(Math.random()>0.5?1:2);
-                    divStr=divNum.toFixed(decsDiv);
+                    const dEntero=Math.floor(Math.random()*180)+15;
+                    if(dEntero%10===0)continue;
+                    dNum=dEntero/Math.pow(10,decsD);
+                    dStr=dNum.toFixed(decsD);
+                    coc=Math.floor(Math.random()*(conf.maxCoc-conf.minCoc+1))+conf.minCoc;
                 }
-                const limpioDiv=limpiarDecimalesStrDT(divStr.replace('.',',')).replace(',','');
-                const limpioDis=limpiarDecimalesStrDT(dStr.replace('.',',')).replace(',','');
-                if(limpioDiv.length<=conf.cifrasMax && limpioDis.length<=conf.cifrasMax && !dStr.endsWith('0')){
-                    break;
+                const factor=Math.pow(10,decsD);
+                const divEntero=Math.round(dNum*factor)*coc;
+                if(t==="NAT_DEC"){
+                    const divExacto=divEntero/factor;
+                    if(!Number.isInteger(divExacto))continue;
+                    divStr=divExacto.toString();
+                }else{
+                    const decsDiv=esDosCifras?1:(Math.random()>0.5?1:2);
+                    const divExacto=divEntero/(factor*Math.pow(10,decsDiv-decsD>0?decsDiv-decsD:0));
+                    const raw=(divEntero/factor).toFixed(decsDiv);
+                    if(parseFloat(raw)<=0)continue;
+                    divStr=raw;
                 }
-                intentos++;
-            }while(intentos<120);
-            // Fallback determinista garantizado dentro del nivel
-            const dFallback=(conf.cifrasMax===2)?"1,2":"2,5";
-            const cocFallback=conf.minCoc;
-            const divFallback=(t==="NAT_DEC")?(parseDec(dFallback)*cocFallback).toFixed(0):(parseDec(dFallback)*cocFallback).toFixed(1);
-            return[limpiarDecimalesStrDT(divFallback.replace('.',',')),limpiarDecimalesStrDT(dFallback.replace('.',','))];
+                const divLimpio=limpiarDecimalesStrDT(divStr.replace('.',','));
+                const disLimpio=limpiarDecimalesStrDT(dStr.replace('.',','));
+                if(divLimpio && disLimpio && parseDec(disLimpio)>0 && divLimpio!==disLimpio){
+                    return [divLimpio, disLimpio];
+                }
+            }
+            // Respaldo aleatorio si no se encontró en los intentos
+            const randD=(Math.floor(Math.random()*8)+2)+','+(Math.floor(Math.random()*8)+1);
+            const randCoc=Math.floor(Math.random()*10)+10;
+            const randDiv=formatDec(parseDec(randD)*randCoc, t==="NAT_DEC"?0:1);
+            return [limpiarDecimalesStrDT(randDiv), randD];
         }
         function iniciarDT(n){nivelActualDT=n;resetHUDJuego('dt');inicializarAudio();[diviOrigDT,disoOrigDT]=generarDivisionDT(n);factorMultiDT=Math.pow(10,contarDecimalesDivisorDT(disoOrigDT)).toString();cocienteGuardadoDT="";document.getElementById('dt-resultado-abajo').style.display='none';document.getElementById('dt-menu').classList.remove('active');document.getElementById('dt-juego').classList.add('active');document.getElementById('dt-modal-victoria').classList.remove('show');mostrarFase1DT();}
         function mostrarFase1DT(){faseJuegoDT="FASE1";const decs=contarDecimalesDivisorDT(disoOrigDT);document.getElementById('dt-instruccion').innerHTML=`Para quitar los decimales del divisor (${decs}), ¿por cuánto multiplicamos los dos números?`;document.getElementById('dt-dinamico-juego').innerHTML=`<div class="fase-previa"><div class="referencia-visual"><div class="ref-original">${diviOrigDT} : ${disoOrigDT}</div></div><div style="display:flex;align-items:center;gap:15px;"><span style="font-size:1.4rem;font-weight:bold;">Multiplicar x</span><div id="c-multi-dt" class="celda activa" style="width:110px"></div></div></div>`;celdasActualesDT=[document.getElementById('c-multi-dt')];valorObjetivoDT=factorMultiDT;indexInputDT=0;}
