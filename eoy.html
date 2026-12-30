@@ -395,6 +395,14 @@
             margin-bottom: 4px !important;
         }
 
+        .controller-status {
+            color: var(--yellow);
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin: 6px 0 2px;
+            min-height: 1.2em;
+        }
+
         .op-card {
             background: #080b14;
             border: 2px solid #2a3352;
@@ -662,6 +670,7 @@
         <div class="controller-card" id="controller-card">
             <h2 id="controller-name-title" style="margin-bottom: 4px; color: var(--yellow);">MANDO</h2>
             <p style="color: #a0aec0; font-size: 0.9rem; margin-bottom: 2px;">Tu cálculo actual:</p>
+            <div class="controller-status" id="controller-status">⏳ Esperando a que se inicie la partida...</div>
             <div class="op-card" id="controller-op">?</div>
             <div class="input-display" id="controller-disp"></div>
             <div class="numpad">
@@ -720,6 +729,7 @@
         let gameTime = 60;
         let jarTargetPerUser = 20;
         let timerInterval = null;
+        let gameActive = false;
         
         let peer = null;
         let connections = {}; 
@@ -864,6 +874,7 @@
 
         /* --- SALA Y PEERJS SERVIDOR (PIZARRA) --- */
         function createRoom() {
+            gameActive = false;
             roomPin = Math.floor(100000 + Math.random() * 900000).toString();
             gameTime = parseInt(document.getElementById('select-time').value, 10);
             jarTargetPerUser = parseInt(document.getElementById('select-jar-target').value, 10);
@@ -925,6 +936,7 @@
                     score: 0,
                     hits: 0,
                     misses: 0,
+                    history: [],
                     currentOp: generateOp(opType)
                 };
                 
@@ -940,6 +952,7 @@
             }
 
             if(data.type === 'SUBMIT') {
+                if (!gameActive) return;
                 checkAnswer(conn.peer, data.val);
             }
         }
@@ -1039,6 +1052,7 @@
             } else {
                 card.className = 'controller-card';
             }
+            document.getElementById('controller-status').innerText = "⏳ Esperando a que se inicie la partida...";
             if(initialOp) document.getElementById('controller-op').innerText = initialOp.text;
             showScreen('screen-controller');
         }
@@ -1047,10 +1061,15 @@
             if(!data) return;
 
             if(data.type === 'START_GAME') {
+                document.getElementById('controller-status').innerText = "⚔️ ¡Partida en curso!";
                 document.getElementById('controller-disp').innerText = "";
             }
             if(data.type === 'NEW_OP') {
                 document.getElementById('controller-op').innerText = data.text;
+                document.getElementById('controller-disp').innerText = "";
+            }
+            if(data.type === 'END_GAME') {
+                document.getElementById('controller-status').innerText = "🏁 Partida finalizada";
                 document.getElementById('controller-disp').innerText = "";
             }
         }
@@ -1067,11 +1086,20 @@
         }
 
         function startGame() {
+            gameActive = true;
             showScreen('screen-board');
             ropePosition = 0;
             jarWaterLevel = 0;
             redJarLevel = 0;
             blueJarLevel = 0;
+
+            Object.values(players).forEach(p => {
+                p.score = 0;
+                p.hits = 0;
+                p.misses = 0;
+                p.history = [];
+                p.currentOp = generateOp(opType);
+            });
 
             recalculateJarTarget();
 
@@ -1087,6 +1115,9 @@
             Object.keys(connections).forEach(id => {
                 if(connections[id].open) {
                     connections[id].send({ type: 'START_GAME' });
+                    if (players[id] && players[id].currentOp) {
+                        connections[id].send({ type: 'NEW_OP', text: players[id].currentOp.text });
+                    }
                 }
             });
 
@@ -1145,6 +1176,7 @@
                     let num1 = Math.floor(Math.random() * 9) + 5;
                     let num2 = Math.floor(Math.random() * 9) + 1;
                     let op1 = Math.random() > 0.5 ? '+' : '-';
+                    if (op1 === '-' && (num1 - num2) < 0) op1 = '+';
                     let tempResult = (op1 === '+') ? (num1 + num2) : (num1 - num2);
                     let num3 = Math.floor(Math.random() * 9) + 1;
                     let op2 = Math.random() > 0.5 ? '+' : '-';
@@ -1161,7 +1193,18 @@
             const p = players[playerId];
             if(!p) return;
 
-            if(parseInt(val, 10) === p.currentOp.ans) {
+            const parsedVal = parseInt(val, 10);
+            const isCorrect = parsedVal === p.currentOp.ans;
+
+            if (!Array.isArray(p.history)) p.history = [];
+            p.history.push({
+                op: p.currentOp.text,
+                userAns: parsedVal,
+                correctAns: p.currentOp.ans,
+                isCorrect: isCorrect
+            });
+
+            if(isCorrect) {
                 p.hits++;
                 p.score += 10;
 
@@ -1169,16 +1212,17 @@
                     ropePosition += (p.team === 'red') ? -10.5 : 10.5;
                 } else if(selectedMinigame === 'jar') {
                     jarWaterLevel += 1;
-                    if(jarWaterLevel >= dynamicJarTarget) endGame();
+                    if(jarWaterLevel >= dynamicJarTarget) {
+                        endGame();
+                        return;
+                    }
                 } else if(selectedMinigame === 'jar_teams') {
                     if(p.team === 'red') redJarLevel += 1;
                     else blueJarLevel += 1;
-                    if(redJarLevel >= dynamicJarTarget || blueJarLevel >= dynamicJarTarget) endGame();
-                }
-
-                p.currentOp = generateOp(opType);
-                if(connections[playerId] && connections[playerId].open) {
-                    connections[playerId].send({ type: 'NEW_OP', text: p.currentOp.text });
+                    if(redJarLevel >= dynamicJarTarget || blueJarLevel >= dynamicJarTarget) {
+                        endGame();
+                        return;
+                    }
                 }
             } else {
                 p.misses++;
@@ -1186,6 +1230,12 @@
                     ropePosition += (p.team === 'red') ? 5 : -5;
                 }
             }
+
+            p.currentOp = generateOp(opType);
+            if(connections[playerId] && connections[playerId].open) {
+                connections[playerId].send({ type: 'NEW_OP', text: p.currentOp.text });
+            }
+
             drawCanvas();
         }
 
@@ -1465,7 +1515,13 @@
 
         /* --- FINALIZACIÓN Y RESULTADOS --- */
         function endGame() {
+            gameActive = false;
             clearInterval(timerInterval);
+            Object.keys(connections).forEach(id => {
+                if(connections[id].open) {
+                    connections[id].send({ type: 'END_GAME' });
+                }
+            });
             showScreen('screen-winner');
 
             const podiumContainer = document.getElementById('podium-display');
@@ -1549,6 +1605,77 @@
                     columnStyles: {
                         1: { halign: 'left' }
                     }
+                });
+
+                // Desglose de operaciones por usuario (aciertos en verde, fallos en rojo)
+                let currentY = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 14 : 65;
+                const pageHeight = doc.internal.pageSize.getHeight();
+                const marginX = 14;
+                const maxWidth = 210 - marginX * 2;
+
+                const ensureSpace = (needed) => {
+                    if (currentY + needed > pageHeight - 15) {
+                        doc.addPage();
+                        currentY = 20;
+                    }
+                };
+
+                ensureSpace(16);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(13);
+                doc.setTextColor(30, 41, 59);
+                doc.text("DETALLE DE OPERACIONES POR PARTICIPANTE", marginX, currentY);
+                currentY += 7;
+
+                sorted.forEach((p, idx) => {
+                    const history = Array.isArray(p.history) ? p.history : [];
+                    const teamSuffix = showTeamCol ? ` (${p.team === 'red' ? 'Rojo' : 'Azul'})` : '';
+
+                    ensureSpace(14);
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(10.5);
+                    doc.setTextColor(15, 23, 42);
+                    doc.text(`${idx + 1}. ${p.name}${teamSuffix} — ${p.hits} bien / ${p.misses} mal`, marginX, currentY);
+                    currentY += 5.5;
+
+                    if (history.length === 0) {
+                        doc.setFont("helvetica", "italic");
+                        doc.setFontSize(9);
+                        doc.setTextColor(100, 116, 139);
+                        doc.text("Sin operaciones registradas.", marginX + 3, currentY);
+                        currentY += 8;
+                        return;
+                    }
+
+                    let cursorX = marginX + 2;
+                    const lineHeight = 6.5;
+                    doc.setFont("courier", "bold");
+                    doc.setFontSize(8.8);
+
+                    history.forEach((item) => {
+                        const label = item.isCorrect
+                            ? `OK ${item.op} = ${item.userAns}`
+                            : `ERR ${item.op} = ${item.userAns} (era ${item.correctAns})`;
+                        const token = label + "   ";
+                        const tokenWidth = doc.getTextWidth(token);
+
+                        if (cursorX + tokenWidth > marginX + maxWidth) {
+                            cursorX = marginX + 2;
+                            currentY += lineHeight;
+                            ensureSpace(lineHeight + 4);
+                        }
+
+                        if (item.isCorrect) {
+                            doc.setTextColor(22, 163, 74); // Verde
+                        } else {
+                            doc.setTextColor(220, 38, 38); // Rojo
+                        }
+
+                        doc.text(token, cursorX, currentY);
+                        cursorX += tokenWidth;
+                    });
+
+                    currentY += 10;
                 });
 
                 doc.save(`Informe_MathMathRushOW_PIN_${roomPin}.pdf`);
