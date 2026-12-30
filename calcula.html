@@ -568,6 +568,97 @@
             background: #12182b;
         }
 
+        /* Secciones extra del informe extendido */
+        .report-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .report-stat-card {
+            background: #12182b;
+            border: 1px solid #2a3352;
+            border-radius: 10px;
+            padding: 10px 12px;
+        }
+
+        .report-stat-label {
+            color: #a0aec0;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .report-stat-value {
+            color: white;
+            font-size: 1.15rem;
+            font-weight: 900;
+            margin-top: 2px;
+        }
+
+        .report-ops-section {
+            margin-top: 16px;
+            margin-bottom: 16px;
+        }
+
+        .report-ops-title {
+            color: var(--secondary);
+            font-size: 1.05rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ops-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .op-chip {
+            font-family: var(--font-mono);
+            font-size: 0.88rem;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 8px;
+            border: 1px solid;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .op-chip.ok {
+            background: rgba(34, 197, 94, 0.14);
+            border-color: var(--success);
+            color: #86efac;
+        }
+
+        .op-chip.bad {
+            background: rgba(255, 63, 52, 0.16);
+            border-color: var(--danger);
+            color: #fca5a5;
+        }
+
+        .op-module-group {
+            background: #12182b;
+            border: 1px solid #2a3352;
+            border-radius: 10px;
+            padding: 10px 12px;
+            margin-bottom: 10px;
+        }
+
+        .op-module-header {
+            color: var(--primary);
+            font-size: 0.9rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
         .correct { 
             animation: pulseGreen 0.3s forwards; 
             border-color: var(--success) !important; 
@@ -665,7 +756,6 @@
                         <option value="res_medio|Restas Medias">➖ Restas Medias</option>
                         <option value="res_dificil|Restas Avanzadas">➖ Restas Avanzadas</option>
                         <option value="mult_1_10|Todas las Tablas (1-10)">✖️ Multiplicación (1-10)</option>
-                        <!-- Tablas individuales de multiplicar -->
                         <option value="mult_1|Tabla del 1">✖️ Tabla del 1</option>
                         <option value="mult_2|Tabla del 2">✖️ Tabla del 2</option>
                         <option value="mult_3|Tabla del 3">✖️ Tabla del 3</option>
@@ -677,7 +767,6 @@
                         <option value="mult_9|Tabla del 9">✖️ Tabla del 9</option>
                         <option value="mult_10|Tabla del 10">✖️ Tabla del 10</option>
                         <option value="div_1_10|Todas las Divisiones (1-10)">➗ Divisiones (1-10)</option>
-                        <!-- Tablas individuales de dividir -->
                         <option value="div_1|Divisiones entre 1">➗ Divisiones entre 1</option>
                         <option value="div_2|Divisiones entre 2">➗ Divisiones entre 2</option>
                         <option value="div_3|Divisiones entre 3">➗ Divisiones entre 3</option>
@@ -702,9 +791,7 @@
 
             <div class="eval-form-group">
                 <label>📋 Secuencia de Examen Seleccionada:</label>
-                <div class="eval-list" id="evalListContainer">
-                    <!-- Lista dinámica de juegos -->
-                </div>
+                <div class="eval-list" id="evalListContainer"></div>
             </div>
 
             <button class="btn-action btn-purple" style="width: 100%; margin-top: 10px;" onclick="startEvaluation()">📝 INICIAR EVALUACIÓN COMPLETA</button>
@@ -771,6 +858,9 @@
                 </div>
             </div>
 
+            <!-- Resumen extendido -->
+            <div class="report-summary-grid" id="pdf-summary-grid"></div>
+
             <table class="report-table">
                 <thead>
                     <tr>
@@ -781,10 +871,17 @@
                         <th>Efectividad</th>
                     </tr>
                 </thead>
-                <tbody id="report-table-body">
-                    <!-- Filas generadas dinámicamente -->
-                </tbody>
+                <tbody id="report-table-body"></tbody>
             </table>
+
+            <!-- Detalle de operaciones realizadas -->
+            <div class="report-ops-section" id="pdf-ops-section">
+                <div class="report-ops-title">
+                    <span>🧮 Operaciones realizadas</span>
+                    <span id="pdf-ops-legend" style="font-size: 0.85rem; font-weight: 700;"></span>
+                </div>
+                <div id="pdf-ops-container"></div>
+            </div>
 
             <div style="display: flex; justify-content: space-between; border-top: 2px solid #2a3352; padding-top: 14px; align-items: center; flex-wrap: wrap; gap: 10px;">
                 <span style="color: white; font-size: 1.1rem;">Puntuación Acumulada: <strong id="pdf-total-score" style="color: var(--secondary); font-size: 1.3rem;">0</strong> pts</span>
@@ -807,7 +904,9 @@
     let aciertos = 0;
     let errores = 0;
     let correctAns = 0;
+    let currentOpText = "";
     let currentInput = "";
+    let currentHistory = [];
     let gameActive = false;
     let timerInterval = null;
     
@@ -817,7 +916,6 @@
 
     // Variables del Modo Evaluación
     let isEvaluationMode = false;
-    // Configuración por defecto: 60s por prueba
     let evalSequence = [
         { mode: 'sum_facil', table: 'all', name: 'Sumas Fáciles (1 dígito)', time: 60 },
         { mode: 'res_facil', table: 'all', name: 'Restas Fáciles', time: 60 },
@@ -827,11 +925,9 @@
     let currentEvalIndex = 0;
     let evalResults = [];
 
-    // Cargar récord previo
     let mejorPuntuacion = localStorage.getItem('math_rush_record') || 0;
     document.getElementById('mejor-puntuacion').innerText = mejorPuntuacion;
 
-    // Inicialización del plan de evaluación por defecto
     renderEvalList();
 
     function switchTab(tab) {
@@ -850,13 +946,11 @@
         let mode = rawMode;
         let table = 'all';
 
-        // Manejar tablas individuales de multiplicar
         if (rawMode.startsWith('mult_') && rawMode !== 'mult_1_10') {
             const tableNum = rawMode.split('_')[1];
             mode = 'mult_custom';
             table = tableNum;
         }
-        // Manejar tablas individuales de dividir
         else if (rawMode.startsWith('div_') && rawMode !== 'div_1_10') {
             const tableNum = rawMode.split('_')[1];
             mode = 'div_custom';
@@ -921,8 +1015,8 @@
             
             if(type === 'acierto') {
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
-                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08); // A5
+                osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
+                osc.frequency.setValueAtTime(880, audioCtx.currentTime + 0.08);
                 gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.25);
                 osc.start(); osc.stop(audioCtx.currentTime + 0.25);
@@ -943,7 +1037,6 @@
         } catch(e) { console.error(e); }
     }
 
-    // Teclado físico (ahora acepta el signo menos "-")
     document.addEventListener('keydown', (e) => {
         if (!gameActive) return;
         if (e.key >= '0' && e.key <= '9') {
@@ -1073,6 +1166,7 @@
         if (!isEvaluationMode) score = 0;
         aciertos = 0;
         errores = 0;
+        currentHistory = [];
         
         document.getElementById('puntos-totales').innerText = score;
 
@@ -1109,61 +1203,61 @@
                 n1 = Math.floor(Math.random() * 9) + 1;
                 n2 = Math.floor(Math.random() * 9) + 1;
                 correctAns = n1 + n2;
-                document.getElementById('operacion').innerText = `${n1} + ${n2}`;
+                currentOpText = `${n1} + ${n2}`;
                 break;
             case 'sum_medio':
                 n1 = Math.floor(Math.random() * 40) + 10;
                 n2 = Math.floor(Math.random() * 40) + 10;
                 correctAns = n1 + n2;
-                document.getElementById('operacion').innerText = `${n1} + ${n2}`;
+                currentOpText = `${n1} + ${n2}`;
                 break;
             case 'sum_dificil':
                 n1 = Math.floor(Math.random() * 50) + 20;
                 n2 = Math.floor(Math.random() * 50) + 20;
                 correctAns = n1 + n2;
-                document.getElementById('operacion').innerText = `${n1} + ${n2}`;
+                currentOpText = `${n1} + ${n2}`;
                 break;
             case 'res_facil':
                 n1 = Math.floor(Math.random() * 9) + 2;
                 n2 = Math.floor(Math.random() * n1) + 1;
                 correctAns = n1 - n2;
-                document.getElementById('operacion').innerText = `${n1} - ${n2}`;
+                currentOpText = `${n1} - ${n2}`;
                 break;
             case 'res_medio':
                 n1 = Math.floor(Math.random() * 40) + 10;
                 n2 = Math.floor(Math.random() * (n1 - 5)) + 5;
                 correctAns = n1 - n2;
-                document.getElementById('operacion').innerText = `${n1} - ${n2}`;
+                currentOpText = `${n1} - ${n2}`;
                 break;
             case 'res_dificil':
                 n1 = Math.floor(Math.random() * 70) + 30;
                 n2 = Math.floor(Math.random() * (n1 - 10)) + 10;
                 correctAns = n1 - n2;
-                document.getElementById('operacion').innerText = `${n1} - ${n2}`;
+                currentOpText = `${n1} - ${n2}`;
                 break;
             case 'mult_1_10':
                 n1 = Math.floor(Math.random() * 10) + 1;
                 n2 = Math.floor(Math.random() * 10) + 1;
                 correctAns = n1 * n2;
-                document.getElementById('operacion').innerText = `${n1} × ${n2}`;
+                currentOpText = `${n1} × ${n2}`;
                 break;
             case 'mult_custom':
                 n1 = parseInt(selectedTable, 10);
                 n2 = Math.floor(Math.random() * 10) + 1;
                 correctAns = n1 * n2;
-                document.getElementById('operacion').innerText = `${n1} × ${n2}`;
+                currentOpText = `${n1} × ${n2}`;
                 break;
             case 'div_1_10':
                 n2 = Math.floor(Math.random() * 10) + 1;
                 correctAns = Math.floor(Math.random() * 10) + 1;
                 n1 = n2 * correctAns;
-                document.getElementById('operacion').innerText = `${n1} ÷ ${n2}`;
+                currentOpText = `${n1} ÷ ${n2}`;
                 break;
             case 'div_custom':
                 n2 = parseInt(selectedTable, 10);
                 correctAns = Math.floor(Math.random() * 10) + 1;
                 n1 = n2 * correctAns;
-                document.getElementById('operacion').innerText = `${n1} ÷ ${n2}`;
+                currentOpText = `${n1} ÷ ${n2}`;
                 break;
             case 'comb_sum_res':
             default:
@@ -1176,9 +1270,10 @@
                 if (op2 === '-' && (tempResult - c) < 0) op2 = '+';
                 
                 correctAns = (op2 === '+') ? (tempResult + c) : (tempResult - c);
-                document.getElementById('operacion').innerText = `${a} ${op1} ${b} ${op2} ${c}`;
+                currentOpText = `${a} ${op1} ${b} ${op2} ${c}`;
                 break;
         }
+        document.getElementById('operacion').innerText = currentOpText;
     }
 
     function pressKey(val) {
@@ -1188,7 +1283,6 @@
 
         const strVal = String(val);
 
-        // Solo permitir el signo menos al principio y una sola vez
         if (strVal === '-') {
             if (currentInput === "") {
                 currentInput = "-";
@@ -1216,8 +1310,9 @@
     function checkAnswer() {
         const val = parseInt(currentInput, 10);
         const card = document.getElementById('operacion');
+        const isCorrect = val === correctAns;
 
-        if(val === correctAns) {
+        if(isCorrect) {
             score += 10; 
             aciertos++;
             playSound('acierto');
@@ -1228,9 +1323,16 @@
             playSound('error');
             card.classList.add('wrong');
         }
+
+        currentHistory.push({
+            op: currentOpText,
+            userAns: val,
+            correctAns: correctAns,
+            isCorrect: isCorrect
+        });
+
         document.getElementById('puntos-totales').innerText = score;
 
-        // Récord personal en modo práctica
         if(!isEvaluationMode && score > mejorPuntuacion) {
             mejorPuntuacion = score;
             localStorage.setItem('math_rush_record', mejorPuntuacion);
@@ -1240,12 +1342,78 @@
         setTimeout(nextQuestion, 300);
     }
 
+    function renderSummaryGrid(stats) {
+        const grid = document.getElementById('pdf-summary-grid');
+        grid.innerHTML = `
+            <div class="report-stat-card">
+                <div class="report-stat-label">Modalidad</div>
+                <div class="report-stat-value" style="color: var(--purple);">${stats.modeLabel}</div>
+            </div>
+            <div class="report-stat-card">
+                <div class="report-stat-label">Operaciones</div>
+                <div class="report-stat-value">${stats.totalOps}</div>
+            </div>
+            <div class="report-stat-card">
+                <div class="report-stat-label">Tiempo total</div>
+                <div class="report-stat-value">${stats.totalTime}s</div>
+            </div>
+            <div class="report-stat-card">
+                <div class="report-stat-label">Ritmo medio</div>
+                <div class="report-stat-value" style="color: var(--primary);">${stats.opsPerMin} op/min</div>
+            </div>
+        `;
+    }
+
+    function renderOperationsDetail(groups) {
+        const container = document.getElementById('pdf-ops-container');
+        const legend = document.getElementById('pdf-ops-legend');
+        container.innerHTML = '';
+
+        let totalOk = 0;
+        let totalBad = 0;
+
+        groups.forEach(group => {
+            if (!group.operations || group.operations.length === 0) return;
+
+            const box = document.createElement('div');
+            box.className = 'op-module-group';
+
+            const header = document.createElement('div');
+            header.className = 'op-module-header';
+            header.innerText = `${group.name} (${group.operations.length} ops)`;
+            box.appendChild(header);
+
+            const list = document.createElement('div');
+            list.className = 'ops-list';
+
+            group.operations.forEach(item => {
+                if (item.isCorrect) totalOk++;
+                else totalBad++;
+
+                const chip = document.createElement('span');
+                chip.className = `op-chip ${item.isCorrect ? 'ok' : 'bad'}`;
+                chip.innerText = item.isCorrect
+                    ? `✓ ${item.op} = ${item.userAns}`
+                    : `✕ ${item.op} = ${item.userAns} (era ${item.correctAns})`;
+                list.appendChild(chip);
+            });
+
+            box.appendChild(list);
+            container.appendChild(box);
+        });
+
+        if (totalOk + totalBad === 0) {
+            container.innerHTML = '<p style="color: #a0aec0; font-size: 0.9rem;">No se completó ninguna operación en esta sesión.</p>';
+        }
+
+        legend.innerHTML = `<span style="color: var(--success);">■ ${totalOk} bien</span> · <span style="color: var(--danger);">■ ${totalBad} mal</span>`;
+    }
+
     function endGameModule() {
         gameActive = false;
         clearInterval(timerInterval);
 
         if (isEvaluationMode) {
-            // Guardar resultado de la prueba actual
             const total = aciertos + errores;
             const pct = total > 0 ? Math.round((aciertos / total) * 100) : 0;
             evalResults.push({
@@ -1253,27 +1421,26 @@
                 aciertos,
                 errores,
                 time: tiempoMaxModulo,
-                pct
+                pct,
+                operations: [...currentHistory]
             });
 
             currentEvalIndex++;
 
             if (currentEvalIndex < evalSequence.length) {
-                // Mostrar pantalla de transición entre pruebas
                 document.getElementById('game-container').style.display = 'none';
                 document.getElementById('transicion-container').style.display = 'flex';
                 document.getElementById('trans-next-title').innerText = `Siguiente prueba: ${evalSequence[currentEvalIndex].name} (${evalSequence[currentEvalIndex].time}s)`;
             } else {
-                // Finalizar Evaluación Completa
                 showFinalEvaluationReport();
             }
         } else {
-            // Modo Práctica Individual
             document.getElementById('game-container').style.display = 'none';
             document.getElementById('resultados-finales').style.display = 'flex';
 
             const total = aciertos + errores;
             const pct = total > 0 ? Math.round((aciertos / total) * 100) : 0;
+            const opsPerMin = tiempoMaxModulo > 0 ? ((total / tiempoMaxModulo) * 60).toFixed(1) : '0.0';
             
             const tbody = document.getElementById('report-table-body');
             tbody.innerHTML = `
@@ -1285,6 +1452,17 @@
                     <td style="font-weight: bold;">${pct}%</td>
                 </tr>
             `;
+
+            renderSummaryGrid({
+                modeLabel: 'Práctica',
+                totalOps: total,
+                totalTime: tiempoMaxModulo,
+                opsPerMin
+            });
+
+            renderOperationsDetail([
+                { name: readableModeName, operations: currentHistory }
+            ]);
 
             document.getElementById('pdf-student').innerText = "Práctica Individual";
             document.getElementById('pdf-date').innerText = `Fecha: ${new Date().toLocaleDateString()}`;
@@ -1308,8 +1486,14 @@
         tbody.innerHTML = '';
 
         let sumPct = 0;
+        let totalOps = 0;
+        let totalTime = 0;
+
         evalResults.forEach(res => {
             sumPct += res.pct;
+            totalOps += (res.aciertos + res.errores);
+            totalTime += res.time;
+
             const tr = document.createElement('tr');
             tr.innerHTML = `
                 <td>${res.name}</td>
@@ -1322,6 +1506,16 @@
         });
 
         const overallPct = Math.round(sumPct / evalResults.length);
+        const opsPerMin = totalTime > 0 ? ((totalOps / totalTime) * 60).toFixed(1) : '0.0';
+
+        renderSummaryGrid({
+            modeLabel: `Evaluación (${evalResults.length} pruebas)`,
+            totalOps,
+            totalTime,
+            opsPerMin
+        });
+
+        renderOperationsDetail(evalResults);
 
         document.getElementById('pdf-student').innerText = `Alumno/a: ${studentName}`;
         document.getElementById('pdf-date').innerText = `Fecha: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
@@ -1344,7 +1538,6 @@
     function downloadPDF() {
         const element = document.getElementById('pdf-content');
         
-        // Generar captura PDF con alta definición
         html2canvas(element, {
             backgroundColor: '#0f1423',
             scale: 2
@@ -1353,10 +1546,26 @@
             const { jsPDF } = window.jspdf;
             const pdf = new jsPDF('p', 'mm', 'a4');
             
-            const imgWidth = 190;
+            const pageWidth = pdf.internal.pageSize.getWidth();
+            const pageHeight = pdf.internal.pageSize.getHeight();
+            const margin = 10;
+            const imgWidth = pageWidth - margin * 2;
             const imgHeight = (canvas.height * imgWidth) / canvas.width;
-            
-            pdf.addImage(imgData, 'PNG', 10, 10, imgWidth, imgHeight);
+            const usableHeight = pageHeight - margin * 2;
+
+            let heightLeft = imgHeight;
+            let position = margin;
+
+            pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+            heightLeft -= usableHeight;
+
+            while (heightLeft > 0) {
+                position = margin - (imgHeight - heightLeft);
+                pdf.addPage();
+                pdf.addImage(imgData, 'PNG', margin, position, imgWidth, imgHeight);
+                heightLeft -= usableHeight;
+            }
+
             pdf.save(`Evaluacion_MathRush_${document.getElementById('studentName').value || 'Alumno/a'}.pdf`);
         });
     }
